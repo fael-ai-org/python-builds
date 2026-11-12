@@ -20,6 +20,7 @@ from pathlib import Path
 
 from resolve_latest_patch import details_for_version, fetch_tag_refs, latest_detail_for_major
 from linux_runtime import configure_linux_runtime
+from distribution_licenses import install_materials, validate_licenses
 
 
 MANYLINUX_OPENSSL_VERSION = "3.0.21"
@@ -1003,11 +1004,13 @@ def write_metadata(
 
 
 def package(stage_dir: Path, output_dir: Path, base_name: str, target_os: str) -> Path:
+    validate_licenses(stage_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     if target_os == "windows":
         archive_path = output_dir / f"{base_name}.zip"
         with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-            for root in (stage_dir / "python", stage_dir / "METADATA.json"):
+            for root in (stage_dir / "python", stage_dir / "METADATA.json",
+                         stage_dir / "DISTRIBUTION-LICENSES.json", stage_dir / "licenses"):
                 if root.is_file():
                     zf.write(root, arcname=root.relative_to(stage_dir))
                     continue
@@ -1020,7 +1023,8 @@ def package(stage_dir: Path, output_dir: Path, base_name: str, target_os: str) -
 
     archive_path = output_dir / f"{base_name}.tar.gz"
     with tarfile.open(archive_path, "w:gz") as tf:
-        for root in (stage_dir / "python", stage_dir / "METADATA.json"):
+        for root in (stage_dir / "python", stage_dir / "METADATA.json",
+                     stage_dir / "DISTRIBUTION-LICENSES.json", stage_dir / "licenses"):
             if root.is_file():
                 tf.add(root, arcname=root.relative_to(stage_dir))
                 continue
@@ -1096,6 +1100,10 @@ def main() -> None:
     parser.add_argument("--target-arch", choices=["x86_64", "arm64"])
     parser.add_argument("--output-dir", default="dist")
     parser.add_argument(
+        "--license-materials", type=Path,
+        help="Reviewed version-specific directory containing DISTRIBUTION-LICENSES.json and licenses/.",
+    )
+    parser.add_argument(
         "--cpython-tag",
         help="CPython Git tag name (example: v3.13.13). When provided together with "
              "--cpython-tag-commit-sha, skips the GitHub API call to resolve tag metadata.",
@@ -1128,6 +1136,12 @@ def main() -> None:
     target_os = args.target_os or detect_target_os()
     target_arch = args.target_arch or detect_target_arch()
     base_name = f"python-{version}-{target_os}-{target_arch}"
+    materials = args.license_materials or Path("config/distribution-licenses") / base_name
+    if not (materials / "DISTRIBUTION-LICENSES.json").is_file():
+        raise RuntimeError(
+            "Reviewed dependency licensing materials are required before building. "
+            "Provide --license-materials or populate config/distribution-licenses for this exact target."
+        )
 
     root = Path.cwd()
     work_dir = allocate_work_dir(root, base_name)
@@ -1149,6 +1163,7 @@ def main() -> None:
         if source_archive.exists():
             source_sha256 = sha256sum(source_archive)
 
+    install_materials(stage_dir, materials)
     smoke_test(stage_dir, target_os)
     write_metadata(
         stage_dir,

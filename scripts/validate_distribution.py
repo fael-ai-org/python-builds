@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 
 from linux_runtime import validate_linux_runtime
+from distribution_licenses import validate_licenses
 
 
 def extract_archive(archive_path: Path, destination: Path) -> Path:
@@ -159,6 +160,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="python-builds-validate-") as tmpdir:
         dist_root = extract_archive(archive_path, Path(tmpdir))
+        licensing = validate_licenses(dist_root)
         packaged_python = distribution_python(dist_root)
 
         fast_exit, fast_payload = run_check(checker, packaged_python, "fast", args.full_timeout_seconds)
@@ -181,6 +183,7 @@ def main() -> int:
 
         summary = {
             "archive": str(archive_path),
+            "licensing": licensing,
             "fast_exit": fast_exit,
             "fast": fast_payload,
             "full_exit": full_exit,

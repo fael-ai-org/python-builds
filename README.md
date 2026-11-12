@@ -1,3 +1,20 @@
+<!-- FAEL-DOCUMENT-METADATA
+{
+  "schema_version": 1,
+  "repository": "python_builds",
+  "path": "README.md",
+  "owner": "portable-python",
+  "lifecycle": "active",
+  "canonical": true,
+  "canonical_path": null,
+  "review_status": "pending",
+  "last_reviewed": "2026-11-12",
+  "review_due": "2026-12-12",
+  "notes": "Version-specific dependency licensing materials and fail-closed packaging validation.",
+  "fingerprint": "fael-doc-v1:sha256:e2f8f619310264565f7203b3bebdb845ac7d5241b822fe20b7a056ee1089b1b0"
+}
+FAEL-DOCUMENT-METADATA -->
+
 # python-builds
 
 Build source-based, portable CPython archives for multiple OS/architecture targets, validate the packaged standard library, and publish reproducible release artifacts through GitHub Actions.
@@ -168,6 +185,40 @@ python-builds/
 ```
 
 ## Notes
+
+### Dependency licensing release gate
+
+Portable builds require reviewed, version-specific licensing materials before
+compilation. Supply `--license-materials <directory>` or populate
+`config/distribution-licenses/python-<version>-<os>-<architecture>/`.
+The directory contains `DISTRIBUTION-LICENSES.json` and material files under
+`licenses/`. Packaging and distribution validation reject missing inventories,
+uncovered native files, missing license texts and changed material hashes.
+
+The inventory has `schema_version: 1` and a nonempty `components` array. Each
+component records `id`, exact `version`, SPDX `license`, source `origin` with
+HTTPS `url` and `sha256`, distributed relative `files`, `license_files`, and
+reviewed `obligations`. Material records contain relative `path` and `sha256`.
+Obligations map names to material-record arrays: `corresponding-source`,
+`build-instructions`, `relinking-information`, `installation-information`,
+`change-notice`, `attribution`, or `notice`. GPL/LGPL components require actual
+corresponding source materials and build instructions; LGPL also requires
+relinking information. Distribution-specific obligations still need review.
+
+This integrity gate validates recorded materials; it does not establish legal
+compliance by itself. Do not substitute guessed versions, generic source links,
+or unrelated text for the applicable source and notices. Existing binary
+signatures can be preserved when only surrounding licensing files are added.
+The licensing installer refuses to replace existing runtime files.
+
+Validate an extracted distribution with:
+
+```sh
+python scripts/distribution_licenses.py <distribution-root>
+```
+
+Until exact materials are populated, new builds fail closed before compilation.
+This deliberately prevents publishing an unreviewed dependency closure.
 
 - Artifacts include `python/` plus `METADATA.json`.
 - Linux and macOS archives are `.tar.gz`; Windows archives are `.zip`.
