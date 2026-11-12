@@ -21,6 +21,7 @@ from pathlib import Path
 from resolve_latest_patch import details_for_version, fetch_tag_refs, latest_detail_for_major
 from linux_runtime import configure_linux_runtime
 from distribution_licenses import install_materials, validate_licenses
+from build_license_policy import BuildLicenseCollector, POLICY
 
 
 MANYLINUX_OPENSSL_VERSION = "3.0.21"
@@ -293,7 +294,7 @@ def copy_windows_development_files(src_dir: Path, build_out_dir: Path, python_di
         shutil.copy2(source, destination)
 
 
-def build_windows(version: str, target_arch: str, stage_dir: Path) -> None:
+def build_windows(version: str, target_arch: str, stage_dir: Path, *, collector=None) -> None:
     if target_arch != "x86_64":
         raise RuntimeError(f"Unsupported Windows architecture: {target_arch}")
 
@@ -305,6 +306,8 @@ def build_windows(version: str, target_arch: str, stage_dir: Path) -> None:
         )
 
     src_dir = stage_dir / f"Python-{version}"
+    if collector is not None:
+        collector.register_source(archive, src_dir)
     with tarfile.open(archive, "r:gz") as tf:
         tf.extractall(stage_dir)
 
@@ -364,6 +367,9 @@ def build_windows(version: str, target_arch: str, stage_dir: Path) -> None:
     copy_windows_development_files(src_dir, build_out_dir, python_dir, version=version)
 
     copy_windows_tcltk(src_dir, build_out_dir, python_dir)
+
+    if collector is not None:
+        collector.capture_cpython(stage_dir, "windows")
 
     license_txt = build_out_dir / "LICENSE.txt"
     if license_txt.is_file():
@@ -431,16 +437,22 @@ def manylinux_internal_prefix(name: str) -> Path | None:
     return matches[-1]
 
 
-def build_manylinux_openssl(stage_dir: Path) -> Path:
+def build_manylinux_openssl(stage_dir: Path, *, collector=None) -> Path:
     install_prefix = stage_dir / f"openssl-{MANYLINUX_OPENSSL_VERSION}-install"
-    if (install_prefix / "lib" / "libssl.so").exists():
+    if collector is None and (install_prefix / "lib" / "libssl.so").exists():
         return install_prefix
+    if collector is not None and install_prefix.exists():
+        raise RuntimeError("Source-policy builds require a fresh OpenSSL build prefix")
 
     archive_name = f"openssl-{MANYLINUX_OPENSSL_VERSION}.tar.gz"
     archive_path = stage_dir / archive_name
     source_dir = stage_dir / f"openssl-{MANYLINUX_OPENSSL_VERSION}"
     if not archive_path.exists():
         download(f"https://www.openssl.org/source/{archive_name}", archive_path)
+    if collector is not None:
+        collector.authenticate_source_build("openssl", MANYLINUX_OPENSSL_VERSION, archive_path, install_prefix)
+        if source_dir.exists():
+            raise RuntimeError("Source-policy builds require a fresh OpenSSL source directory")
     if not source_dir.exists():
         with tarfile.open(archive_path, "r:gz") as tf:
             tf.extractall(stage_dir)
@@ -650,7 +662,7 @@ def macos_load_targets(python_dir: Path) -> list[Path]:
     return targets
 
 
-def bundle_macos_runtime_dependencies(python_dir: Path) -> None:
+def bundle_macos_runtime_dependencies(python_dir: Path, *, collector=None) -> None:
     bundled_lib_dir = python_dir / "lib" / "bundled-dylibs"
     bundled_lib_dir.mkdir(parents=True, exist_ok=True)
 
@@ -692,6 +704,8 @@ def bundle_macos_runtime_dependencies(python_dir: Path) -> None:
                         f"from a different source."
                     )
                 shutil.copy2(resolved_source, bundled_path)
+                if collector is not None:
+                    collector.copied_dependency(python_dir.parent, Path(resolved_source), bundled_path, "macos")
                 ensure_writable(bundled_path)
                 run(
                     [
@@ -760,7 +774,7 @@ def should_bundle_linux_dependency(path: Path) -> bool:
     return not any(name.startswith(prefix) for prefix in excluded_name_prefixes)
 
 
-def bundle_linux_runtime_dependencies(python_dir: Path) -> None:
+def bundle_linux_runtime_dependencies(python_dir: Path, *, collector=None) -> None:
     destination_dir = python_dir / "lib"
     destination_dir.mkdir(parents=True, exist_ok=True)
 
@@ -793,6 +807,8 @@ def bundle_linux_runtime_dependencies(python_dir: Path) -> None:
                 continue
 
             destination = destination_dir / dependency.name
+            if collector is not None:
+                collector.copied_dependency(python_dir.parent, resolved_dependency, destination, "linux")
             if dependency.name not in copied_names:
                 shutil.copy2(resolved_dependency, destination)
                 ensure_writable(destination)
@@ -800,7 +816,7 @@ def bundle_linux_runtime_dependencies(python_dir: Path) -> None:
             pending.append(resolved_dependency)
 
 
-def bundle_manylinux_openssl_runtime_libs(python_dir: Path, openssl_prefix: Path) -> None:
+def bundle_manylinux_openssl_runtime_libs(python_dir: Path, openssl_prefix: Path, *, collector=None) -> None:
     runtime_lib_dir = openssl_prefix / "lib"
     if not runtime_lib_dir.exists():
         runtime_lib_dir = openssl_prefix / "lib64"
@@ -814,11 +830,13 @@ def bundle_manylinux_openssl_runtime_libs(python_dir: Path, openssl_prefix: Path
         for source in sorted(runtime_lib_dir.glob(pattern)):
             if source.is_dir():
                 continue
+            if collector is not None:
+                collector.copied_dependency(python_dir.parent, source, destination_dir / source.name, "linux")
             shutil.copy2(source, destination_dir / source.name, follow_symlinks=True)
             ensure_writable(destination_dir / source.name)
 
 
-def bundle_manylinux_sqlite_runtime_libs(python_dir: Path, sqlite_prefix: Path) -> None:
+def bundle_manylinux_sqlite_runtime_libs(python_dir: Path, sqlite_prefix: Path, *, collector=None) -> None:
     runtime_lib_dir = sqlite_prefix / "lib"
     if not runtime_lib_dir.exists():
         raise RuntimeError(f"Manylinux SQLite libraries not found under {sqlite_prefix}")
@@ -829,6 +847,8 @@ def bundle_manylinux_sqlite_runtime_libs(python_dir: Path, sqlite_prefix: Path) 
     for source in sorted(runtime_lib_dir.glob("libsqlite3.so*")):
         if source.is_dir():
             continue
+        if collector is not None:
+            collector.copied_dependency(python_dir.parent, source, destination_dir / source.name, "linux")
         shutil.copy2(source, destination_dir / source.name, follow_symlinks=True)
         ensure_writable(destination_dir / source.name)
 
@@ -923,7 +943,7 @@ def ensure_linux_ssl_module(src_dir: Path, python_dir: Path) -> None:
     raise RuntimeError("Linux build completed without producing the _ssl extension module.")
 
 
-def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str = "x86_64") -> None:
+def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str = "x86_64", *, collector=None) -> None:
     archive, _, verified = download_verified_source(version, stage_dir)
     if not verified:
         print(
@@ -932,6 +952,8 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
         )
 
     src_dir = stage_dir / f"Python-{version}"
+    if collector is not None:
+        collector.register_source(archive, src_dir)
     with tarfile.open(archive, "r:gz") as tf:
         tf.extractall(stage_dir)
 
@@ -945,7 +967,7 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
     if not skip_unix_optimizations(version, target_os):
         configure_args.append("--enable-optimizations")
     if target_os == "linux":
-        openssl_prefix = build_manylinux_openssl(stage_dir)
+        openssl_prefix = build_manylinux_openssl(stage_dir, collector=collector)
         print(f"Using built OpenSSL {MANYLINUX_OPENSSL_VERSION} from {openssl_prefix}")
         configure_args.append(f"--with-openssl={openssl_prefix}")
         configure_args.append("--with-openssl-rpath=auto")
@@ -960,14 +982,19 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
     run(["make", "install"], cwd=src_dir, env=env)
     if target_os == "linux":
         ensure_linux_ssl_module(src_dir, python_dir)
-        bundle_manylinux_openssl_runtime_libs(python_dir, openssl_prefix)
+    if collector is not None:
+        collector.capture_cpython(stage_dir, target_os)
+    if target_os == "linux":
+        bundle_manylinux_openssl_runtime_libs(python_dir, openssl_prefix, collector=collector)
         sqlite_prefix = manylinux_internal_prefix("sqlite3")
         if sqlite_prefix is not None:
-            bundle_manylinux_sqlite_runtime_libs(python_dir, sqlite_prefix)
-        bundle_linux_runtime_dependencies(python_dir)
+            bundle_manylinux_sqlite_runtime_libs(python_dir, sqlite_prefix, collector=collector)
+        bundle_linux_runtime_dependencies(python_dir, collector=collector)
         configure_linux_runtime(python_dir)
+        if collector is not None:
+            collector.linux_relocated(stage_dir)
     if target_os == "macos":
-        bundle_macos_runtime_dependencies(python_dir)
+        bundle_macos_runtime_dependencies(python_dir, collector=collector)
     strip_binaries(python_dir, target_os)
 
 
@@ -1137,11 +1164,17 @@ def main() -> None:
     target_arch = args.target_arch or detect_target_arch()
     base_name = f"python-{version}-{target_os}-{target_arch}"
     materials = args.license_materials or Path("config/distribution-licenses") / base_name
-    if not (materials / "DISTRIBUTION-LICENSES.json").is_file():
+    policy_exists = (materials / POLICY).is_file()
+    exact_exists = (materials / "DISTRIBUTION-LICENSES.json").is_file()
+    if policy_exists and exact_exists:
+        raise RuntimeError("Choose one exact manifest or build source policy, not both")
+    if not (policy_exists or exact_exists):
         raise RuntimeError(
             "Reviewed dependency licensing materials are required before building. "
             "Provide --license-materials or populate config/distribution-licenses for this exact target."
         )
+
+    collector = BuildLicenseCollector(materials, {"python_version": version, "target_os": target_os, "target_arch": target_arch, "cpython_tag_commit_sha": cpython_release["tag_commit_sha"]}) if policy_exists else None
 
     root = Path.cwd()
     work_dir = allocate_work_dir(root, base_name)
@@ -1152,19 +1185,18 @@ def main() -> None:
 
     source_url = f"https://www.python.org/ftp/python/{version}/Python-{version}.tgz"
     source_sha256 = ""
+    build_options = {"collector": collector} if collector is not None else {}
     if target_os == "windows":
-        build_windows(version, target_arch, stage_dir)
+        build_windows(version, target_arch, stage_dir, **build_options)
         source_archive = stage_dir / f"Python-{version}.tgz"
         if source_archive.exists():
             source_sha256 = sha256sum(source_archive)
     else:
-        build_unix(version, stage_dir, target_os, target_arch)
+        build_unix(version, stage_dir, target_os, target_arch, **build_options)
         source_archive = stage_dir / f"Python-{version}.tgz"
         if source_archive.exists():
             source_sha256 = sha256sum(source_archive)
 
-    install_materials(stage_dir, materials)
-    smoke_test(stage_dir, target_os)
     write_metadata(
         stage_dir,
         version,
@@ -1176,6 +1208,11 @@ def main() -> None:
         cpython_release["tag"],
         cpython_release["tag_commit_sha"],
     )
+    if collector is not None:
+        collector.install(stage_dir)
+    else:
+        install_materials(stage_dir, materials)
+    smoke_test(stage_dir, target_os)
     archive_path = package(stage_dir, root / args.output_dir, base_name, target_os)
     checksum = sha256sum(archive_path)
     sha256_path = Path(str(archive_path) + ".sha256")

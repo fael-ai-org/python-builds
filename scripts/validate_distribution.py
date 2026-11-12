@@ -160,7 +160,7 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="python-builds-validate-") as tmpdir:
         dist_root = extract_archive(archive_path, Path(tmpdir))
-        licensing = validate_licenses(dist_root)
+        licensing = validate_licenses(dist_root, allow_signed=True)
         packaged_python = distribution_python(dist_root)
 
         fast_exit, fast_payload = run_check(checker, packaged_python, "fast", args.full_timeout_seconds)

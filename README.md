@@ -191,14 +191,28 @@ python-builds/
 Portable builds require reviewed, version-specific licensing materials before
 compilation. Supply `--license-materials <directory>` or populate
 `config/distribution-licenses/python-<version>-<os>-<architecture>/`.
-The directory contains `DISTRIBUTION-LICENSES.json` and material files under
-`licenses/`. Packaging and distribution validation reject missing inventories,
+For new compilation, the directory contains `BUILD-LICENSE-POLICY.json` and
+material files under `licenses/`. This source policy has `schema_version: 1`,
+`kind: "build-source-policy"`, the exact distribution context below, and reviewed
+components with `provenance` and relative `output_patterns`. It pins CPython
+source, RPM package identities, Homebrew recipes, authenticated source builds,
+or explicitly reviewed native input hashes. The collector authenticates copied
+inputs and measures final output hashes after stripping and relocation; do not
+predict compiler output hashes in the policy.
+
+For an already built runtime, supply an exact `DISTRIBUTION-LICENSES.json`
+instead. These inputs are mutually exclusive. Packaging and distribution validation reject missing inventories,
 uncovered native files, missing license texts and changed material hashes.
 
-The inventory has `schema_version: 1` and a nonempty `components` array. Each
+The inventory has `schema_version: 1`, a `distribution` context matching the
+archive's `METADATA.json`, and a nonempty `components` array. Context fields are
+`python_version`, `target_os`, `target_arch`, `source_sha256`, and
+`cpython_tag_commit_sha`. Each
 component records `id`, exact `version`, SPDX `license`, source `origin` with
 HTTPS `url` and `sha256`, distributed relative `files`, `license_files`, and
-reviewed `obligations`. Material records contain relative `path` and `sha256`.
+reviewed `obligations`. `file_sha256` binds each component file to the reviewed
+bytes. Unsupported or noncanonical license expressions are rejected. Material
+records contain relative `path` and `sha256`.
 Obligations map names to material-record arrays: `corresponding-source`,
 `build-instructions`, `relinking-information`, `installation-information`,
 `change-notice`, `attribution`, or `notice`. GPL/LGPL components require actual
@@ -209,13 +223,23 @@ This integrity gate validates recorded materials; it does not establish legal
 compliance by itself. Do not substitute guessed versions, generic source links,
 or unrelated text for the applicable source and notices. Existing binary
 signatures can be preserved when only surrounding licensing files are added.
-The licensing installer refuses to replace existing runtime files.
+The licensing installer validates the complete inventory before writing,
+refuses existing runtime paths and escaping links/junctions, and rolls back
+only its own new files on failure. Source RPMs must have structurally complete
+headers and bounded source payloads; a source-looking header is insufficient.
+Verified signing retains the original component hashes and records final native
+hashes in `signed_file_sha256`. Build inputs cannot supply that signing override.
 
 Validate an extracted distribution with:
 
 ```sh
 python scripts/distribution_licenses.py <distribution-root>
 ```
+
+Use `--signed-output` when validating a completed signed archive. Only the
+native signing owner may seal verified native changes into the final inventory;
+build material inputs cannot supply this override. The signer pins the public
+licensing verifier revision and helper hashes for every selected native worker.
 
 Until exact materials are populated, new builds fail closed before compilation.
 This deliberately prevents publishing an unreviewed dependency closure.
