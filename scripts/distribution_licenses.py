@@ -128,7 +128,17 @@ def validate_licenses(root: Path) -> dict:
                 raise ValueError("Corresponding source must include the authenticated component origin")
             for record in sources:
                 path = _file(root, record["path"])
-                if zipfile.is_zipfile(path):
+                with path.open("rb") as stream:
+                    header = stream.read(112)
+                # Source RPMs carry the upstream source, downstream patches and
+                # the matching spec. Their signature/provenance is checked when
+                # preparing the reviewed material inventory, before packaging.
+                if path.name.endswith(".src.rpm"):
+                    nonempty = (len(header) == 112 and header[:6] == b"\xed\xab\xee\xdb\x03\x00"
+                                and header[6:8] == b"\x00\x01"
+                                and header[96:100] == b"\x8e\xad\xe8\x01"
+                                and path.stat().st_size > 112)
+                elif zipfile.is_zipfile(path):
                     with zipfile.ZipFile(path) as archive:
                         nonempty = any(not member.is_dir() and member.file_size for member in archive.infolist())
                 elif tarfile.is_tarfile(path):

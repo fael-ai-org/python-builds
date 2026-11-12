@@ -110,6 +110,19 @@ class DistributionLicenseTests(unittest.TestCase):
                 install_materials(runtime, materials)
             self.assertEqual((runtime / "python/python.exe").read_bytes(), original)
 
+    def test_license_text_cannot_be_used_as_corresponding_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runtime, materials, manifest = self.fixture(Path(tmp))
+            install_materials(runtime, materials)
+            item = manifest["components"][0]
+            item["license"] = "GPL-3.0-or-later"
+            item["origin"]["sha256"] = item["license_files"][0]["sha256"]
+            item["obligations"] = {"corresponding-source": item["license_files"],
+                                    "build-instructions": item["license_files"]}
+            (runtime / MANIFEST).write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "not a placeholder"):
+                validate_licenses(runtime)
+
 
 if __name__ == "__main__":
     unittest.main()
