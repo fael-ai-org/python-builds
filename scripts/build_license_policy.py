@@ -239,9 +239,9 @@ class BuildLicenseCollector:
 
     def _record(self, stage: Path, destination: Path, identity: dict, measurement: dict) -> None:
         relative = destination.relative_to(stage).as_posix()
-        candidates = [c for c in self.policy["components"] if c["provenance"] == identity and any(fnmatch.fnmatchcase(relative, p) for p in c["output_patterns"])]
-        if len(candidates) != 1:
-            raise ValueError("Missing or ambiguous reviewed dependency identity for " + relative + ": " + json.dumps(identity, sort_keys=True))
+        candidates = [c for c in self.policy["components"] if c["provenance"] == identity]
+        if not candidates:
+            raise ValueError("Missing reviewed dependency identity for " + relative + ": " + json.dumps(identity, sort_keys=True))
         previous = self.observed.get(relative)
         value = (identity, measurement)
         if previous is not None and previous != value:
@@ -365,6 +365,11 @@ class BuildLicenseCollector:
             raise ValueError("Completed build differs from reviewed source policy")
         if _runtime_natives(stage) != set(self.observed):
             raise ValueError("Unrecorded or missing final native build outputs")
+        for name, (identity, _) in self.observed.items():
+            matches = [c for c in self.policy["components"] if c["provenance"] == identity
+                       and any(fnmatch.fnmatchcase(name, p) for p in c["output_patterns"])]
+            if len(matches) != 1:
+                raise ValueError("Final native output requires exactly one reviewed component: " + name)
         components = []
         for reviewed in self.policy["components"]:
             component = copy.deepcopy(reviewed)

@@ -77,6 +77,27 @@ class BuildLicensePolicyTests(unittest.TestCase):
                 collector.install(stage)
             self.assertFalse((stage / MANIFEST).exists())
 
+    def test_final_path_patterns_apply_after_relocation_and_reject_ambiguous_owners(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage, materials, source, context, policy = self.fixture(Path(tmp))
+            component = policy["components"][0]
+            component["output_patterns"] = ["python/bin/final-python"]
+            self.save(materials, policy)
+            collector = BuildLicenseCollector(materials, context)
+            destination = self.built(stage, source, collector)
+            observed = collector.observed.pop(destination.relative_to(stage).as_posix())
+            final = destination.with_name("final-python")
+            destination.rename(final)
+            collector.observed[final.relative_to(stage).as_posix()] = observed
+            duplicate = dict(component, id="duplicate-owner")
+            collector.policy["components"].append(duplicate)
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                collector.install(stage)
+            self.assertFalse((stage / MANIFEST).exists())
+            collector.policy["components"].pop()
+            collector.install(stage)
+            self.assertTrue(validate_licenses(stage)["passed"])
+
     def test_wrong_target_and_predicted_hash_inventory_rejected_before_build(self):
         with tempfile.TemporaryDirectory() as tmp:
             _, materials, _, context, policy = self.fixture(Path(tmp))

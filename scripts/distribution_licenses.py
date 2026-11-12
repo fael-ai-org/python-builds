@@ -225,6 +225,7 @@ def validate_licenses(root: Path, *, allow_signed: bool = False) -> dict:
 
 
 def license_snapshot(root: Path) -> dict:
+    root = root.resolve()
     validate_licenses(root)
     return {"manifest_sha256": _digest(_file(root, MANIFEST)),
             "native_sha256": {name: _digest(_file(root, name, runtime_link=True))
