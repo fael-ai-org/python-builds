@@ -162,6 +162,11 @@ def import_module_subprocess(python_exe: str, name: str, timeout_s: int) -> str 
     code = (
         "import importlib,sys\n"
         "name=sys.argv[1]\n"
+        # Import the Easter egg, but suppress its external browser side effect.
+        # Real import errors still propagate and fail validation normally.
+        "if name == 'antigravity':\n"
+        " import webbrowser\n"
+        " webbrowser.open=lambda *args, **kwargs: False\n"
         "importlib.import_module(name)\n"
         "print('OK')\n"
     )
