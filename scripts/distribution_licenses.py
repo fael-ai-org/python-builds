@@ -24,12 +24,17 @@ _SHA = re.compile(r"[0-9a-f]{64}\Z")
 _LICENSES = {
     "PSF-2.0", "Apache-2.0", "MIT", "ISC", "Zlib", "Libpng", "0BSD", "TCL", "FTL",
     "Unlicense", "bzip2-1.0.6", "BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause",
-    "BSL-1.0", "Unicode-DFS-2016", "Unicode-3.0", "OpenSSL", "SSLeay-standalone",
+    "BSL-1.0", "CC0-1.0", "ZPL-2.1", "Unicode-DFS-2016", "Unicode-3.0", "OpenSSL", "SSLeay-standalone",
+    "LicenseRef-Microsoft-Distributable-Code", "LicenseRef-MinGW-w64-Runtime",
     "LicenseRef-Public-Domain", "GPL-2.0-only", "GPL-2.0-or-later", "GPL-3.0-only",
     "GPL-3.0-or-later", "LGPL-2.0-only", "LGPL-2.0-or-later", "LGPL-2.1-only",
     "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
 }
 _CONTEXT = ("python_version", "target_os", "target_arch", "source_sha256", "cpython_tag_commit_sha")
+_RUNTIME_EXCEPTIONS = {
+    "GPL-3.0-only WITH GCC-exception-3.1",
+    "GPL-3.0-or-later WITH GCC-exception-3.1",
+}
 
 
 def _digest(path: Path) -> str:
@@ -45,27 +50,49 @@ def _licenses(expression: str) -> set[str]:
     if not isinstance(expression, str):
         raise ValueError("A supported canonical SPDX expression is required")
     tokens = re.findall(r"[A-Za-z0-9][A-Za-z0-9.+-]*|[()]|\S", expression)
-    identifiers = set()
-    expect_operand = True
-    depth = 0
-    for token in tokens:
-        if expect_operand:
-            if token == "(":
-                depth += 1
-            elif token in _LICENSES:
-                identifiers.add(token)
-                expect_operand = False
-            else:
-                raise ValueError("Unknown or noncanonical SPDX license identifier")
-        elif token in {"AND", "OR"}:
-            expect_operand = True
-        elif token == ")" and depth:
-            depth -= 1
-        else:
-            raise ValueError("Invalid canonical SPDX license expression")
-    if expect_operand or depth:
+    index = 0
+
+    def operand():
+        nonlocal index
+        if index >= len(tokens):
+            raise ValueError("Incomplete canonical SPDX license expression")
+        term = tokens[index]
+        index += 1
+        if term == "(":
+            result = expression_terms()
+            if index >= len(tokens) or tokens[index] != ")":
+                raise ValueError("Incomplete canonical SPDX license expression")
+            index += 1
+            return result
+        if term not in _LICENSES:
+            raise ValueError("Unknown or noncanonical SPDX license identifier")
+        if index < len(tokens) and tokens[index] == "WITH":
+            index += 1
+            if index >= len(tokens):
+                raise ValueError("Incomplete canonical SPDX license exception")
+            term += " WITH " + tokens[index]
+            index += 1
+            if term not in _RUNTIME_EXCEPTIONS:
+                raise ValueError("Unsupported SPDX license exception")
+        return {term}
+
+    def expression_terms():
+        nonlocal index
+        result = operand()
+        while index < len(tokens) and tokens[index] in {"AND", "OR"}:
+            index += 1
+            result.update(operand())
+        return result
+
+    identifiers = expression_terms()
+    if index != len(tokens):
         raise ValueError("Incomplete canonical SPDX license expression")
     return identifiers
+
+
+def requires_copyleft_source(terms: set[str]) -> bool:
+    return any(value.startswith(("GPL-", "LGPL-")) and value not in _RUNTIME_EXCEPTIONS
+               for value in terms)
 
 
 def _file(root: Path, name: str, *, runtime_link: bool = False) -> Path:
@@ -173,7 +200,9 @@ def _validate(root: Path, manifest: dict, *, materials_root: Path, allow_signed:
         if not isinstance(obligations, dict):
             raise ValueError("Component must record its reviewed distribution obligations")
         # Never silently treat GPL/LGPL libraries as notice-only dependencies.
-        copyleft = any(value.startswith(("GPL-", "LGPL-")) for value in license_ids)
+        copyleft = requires_copyleft_source(license_ids)
+        if license_ids & _RUNTIME_EXCEPTIONS and not obligations.get("notice"):
+            raise ValueError("Runtime exception requires its reviewed notice and eligibility evidence")
         if copyleft and not obligations.get("corresponding-source"):
             raise ValueError("GPL/LGPL component requires corresponding source materials")
         if any(value.startswith("LGPL-") for value in license_ids) and not obligations.get("relinking-information"):

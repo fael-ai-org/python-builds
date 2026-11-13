@@ -21,7 +21,7 @@ import tempfile
 import zipfile
 from urllib.parse import urlsplit
 
-from distribution_licenses import MANIFEST, _CONTEXT, _digest, _file, _material, _licenses, install_materials, native_files
+from distribution_licenses import MANIFEST, _CONTEXT, _digest, _file, _material, _licenses, install_materials, native_files, requires_copyleft_source
 
 POLICY = "BUILD-LICENSE-POLICY.json"
 
@@ -153,7 +153,7 @@ class BuildLicenseCollector:
                 raise ValueError("Policy requires license texts and explicit obligations")
             licenses = _licenses(component["license"])
             obligations = component["obligations"]
-            if any(name.startswith(("GPL-", "LGPL-")) for name in licenses) and not all(obligations.get(name) for name in ("corresponding-source", "build-instructions")):
+            if requires_copyleft_source(licenses) and not all(obligations.get(name) for name in ("corresponding-source", "build-instructions")):
                 raise ValueError("Copyleft policy requires source and build instructions")
             if any(name.startswith("LGPL-") for name in licenses) and not obligations.get("relinking-information"):
                 raise ValueError("LGPL policy requires relinking information")

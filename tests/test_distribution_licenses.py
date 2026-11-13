@@ -16,11 +16,37 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from build_portable import package
 import build_portable
 from distribution_licenses import (
-    MANIFEST, install_materials, license_snapshot, seal_signed_licenses, validate_licenses,
+    MANIFEST, install_materials, license_snapshot, seal_signed_licenses, validate_licenses, _licenses,
 )
 
 
 class DistributionLicenseTests(unittest.TestCase):
+    def test_reviewed_gcc_exception_keeps_unexcepted_copyleft_requirements(self):
+        for expression, succeeds in [
+            ("TCL AND (GPL-3.0-or-later WITH GCC-exception-3.1)", True),
+            ("GPL-3.0-or-later AND (GPL-3.0-or-later WITH GCC-exception-3.1)", False),
+        ]:
+            with self.subTest(expression=expression), tempfile.TemporaryDirectory() as tmp:
+                runtime, materials, manifest = self.fixture(Path(tmp), expression)
+                component = manifest['components'][0]
+                component['obligations']['notice'] = component['license_files']
+                (materials / MANIFEST).write_text(json.dumps(manifest), encoding='utf-8')
+                if succeeds:
+                    self.assertTrue(install_materials(runtime, materials)['passed'])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'corresponding source'):
+                        install_materials(runtime, materials)
+
+    def test_unknown_or_unbound_exceptions_are_rejected(self):
+        for expression in ['GPL-3.0-only WITH Unknown-exception', 'MIT WITH GCC-exception-3.1',
+                           '(GPL-3.0-only) WITH GCC-exception-3.1', 'GPL-3.0-only WITH']:
+            with self.subTest(expression=expression), self.assertRaises(ValueError):
+                _licenses(expression)
+        with tempfile.TemporaryDirectory() as tmp:
+            runtime, materials, _ = self.fixture(Path(tmp), 'GPL-3.0-only WITH GCC-exception-3.1')
+            with self.assertRaisesRegex(ValueError, 'eligibility evidence'):
+                install_materials(runtime, materials)
+
     def fixture(self, base, license_name="PSF-2.0"):
         runtime, materials = base / "runtime", base / "materials"
         (runtime / "python").mkdir(parents=True)
