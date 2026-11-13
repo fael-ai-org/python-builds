@@ -23,6 +23,7 @@ from distribution_licenses import (
 class DistributionLicenseTests(unittest.TestCase):
     def test_reviewed_gcc_exception_keeps_unexcepted_copyleft_requirements(self):
         for expression, succeeds in [
+            ("dtoa AND MIT", True),
             ("TCL AND (GPL-3.0-or-later WITH GCC-exception-3.1)", True),
             ("GPL-3.0-or-later AND (GPL-3.0-or-later WITH GCC-exception-3.1)", False),
         ]:

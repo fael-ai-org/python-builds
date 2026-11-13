@@ -213,6 +213,12 @@ HTTPS `url` and `sha256`, distributed relative `files`, `license_files`, and
 reviewed `obligations`. `file_sha256` binds each component file to the reviewed
 bytes. Unsupported or noncanonical license expressions are rejected. Material
 records contain relative `path` and `sha256`.
+The bounded SPDX grammar also recognizes GCC Runtime Library Exception 3.1
+attached directly to GPL-3.0-only or GPL-3.0-or-later. Such components require
+reviewed exception notices and eligibility evidence. A separate unexcepted GPL
+or LGPL term still requires its corresponding source/build materials. Reviewed
+Microsoft Distributable Code and MinGW-w64 runtime notice collections use
+explicit `LicenseRef-` identifiers; they are not classified as PSF code.
 Obligations map names to material-record arrays: `corresponding-source`,
 `build-instructions`, `relinking-information`, `installation-information`,
 `change-notice`, `attribution`, or `notice`. GPL/LGPL components require actual

@@ -22,7 +22,7 @@ from source_rpm import validate_source_rpm
 MANIFEST = "DISTRIBUTION-LICENSES.json"
 _SHA = re.compile(r"[0-9a-f]{64}\Z")
 _LICENSES = {
-    "PSF-2.0", "Apache-2.0", "MIT", "ISC", "Zlib", "Libpng", "0BSD", "TCL", "FTL",
+    "PSF-2.0", "Apache-2.0", "MIT", "ISC", "dtoa", "Zlib", "Libpng", "0BSD", "TCL", "FTL",
     "Unlicense", "bzip2-1.0.6", "BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause",
     "BSL-1.0", "CC0-1.0", "ZPL-2.1", "Unicode-DFS-2016", "Unicode-3.0", "OpenSSL", "SSLeay-standalone",
     "LicenseRef-Microsoft-Distributable-Code", "LicenseRef-MinGW-w64-Runtime",
