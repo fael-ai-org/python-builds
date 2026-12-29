@@ -16,23 +16,23 @@ from distribution_licenses import MANIFEST, validate_licenses
 
 
 class BuildLicensePolicyTests(unittest.TestCase):
-    def fixture(self, base, wheels=None):
+    def fixture(self, base, wheels=None, *, version="3.13.18", members=None):
         stage, materials = base / "stage", base / "materials"
         stage.mkdir()
         (materials / "licenses").mkdir(parents=True)
         text = b"Example license terms."
         (materials / "licenses/LICENSE.txt").write_bytes(text)
-        source = stage / "Python-3.13.18.tgz"
+        source = stage / f"Python-{version}.tgz"
         with tarfile.open(source, "w:gz") as package:
-            for name, content in {"Modules/Setup.stdlib.in": b"@MODULE__HASHLIB_TRUE@_hashlib _hashopenssl.c\n", "Modules/_hashopenssl.c": b"/* source fixture */"}.items():
-                member = tarfile.TarInfo("Python-3.13.18/" + name)
+            for name, content in (members or {"Modules/Setup.stdlib.in": b"@MODULE__HASHLIB_TRUE@_hashlib _hashopenssl.c\n", "Modules/_hashopenssl.c": b"/* source fixture */"}).items():
+                member = tarfile.TarInfo(f"Python-{version}/" + name)
                 member.size = len(content)
                 package.addfile(member, io.BytesIO(content))
             for name, content in (wheels or {}).items():
-                member = tarfile.TarInfo("Python-3.13.18/Lib/ensurepip/_bundled/" + name)
+                member = tarfile.TarInfo(f"Python-{version}/Lib/ensurepip/_bundled/" + name)
                 member.size = len(content)
                 package.addfile(member, io.BytesIO(content))
-        context = {"python_version": "3.13.18", "target_os": "linux", "target_arch": "x86_64", "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "cpython_tag_commit_sha": "b" * 40}
+        context = {"python_version": version, "target_os": "linux", "target_arch": "x86_64", "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "cpython_tag_commit_sha": "b" * 40}
         identity = {"kind": "cpython-source", "source_sha256": context["source_sha256"], "cpython_tag_commit_sha": context["cpython_tag_commit_sha"]}
         policy = {"schema_version": 1, "kind": "build-source-policy", "distribution": context, "components": [{
             "id": "cpython", "version": context["python_version"], "license": "PSF-2.0",
@@ -170,6 +170,29 @@ class BuildLicensePolicyTests(unittest.TestCase):
             source.write_bytes(source.read_bytes() + b"tamper")
             with self.assertRaisesRegex(ValueError, "differs"):
                 collector.register_source(source, stage / "new-source")
+
+    def test_legacy_setup_module_names_still_require_identical_build_bytes(self):
+        members = {"setup.py": b"# legacy setup", "Modules/_hashopenssl.c": b"hash",
+                   "Modules/_sqlite/module.c": b"sqlite"}
+        with tempfile.TemporaryDirectory() as tmp:
+            stage, materials, source, context, _ = self.fixture(
+                Path(tmp), version="3.10.22", members=members)
+            collector = BuildLicenseCollector(materials, context)
+            src = stage / "Python-3.10.22"
+            collector.register_source(source, src)
+            built = src / "build/lib.linux-x86_64-3.10"
+            installed = stage / "python/lib/python3.10/lib-dynload"
+            built.mkdir(parents=True)
+            installed.mkdir(parents=True)
+            for name in ("_hashlib.so", "_sqlite3.so"):
+                (built / name).write_bytes(b"\x7fELF" + name.encode())
+                (installed / name).write_bytes((built / name).read_bytes())
+            collector.capture_cpython(stage, "linux")
+            self.assertEqual(len(collector.observed), 2)
+            (installed / "_hashlib.so").write_bytes(b"\x7fELFchanged")
+            collector.observed.clear()
+            with self.assertRaisesRegex(ValueError, "Missing canonical"):
+                collector.capture_cpython(stage, "linux")
 
     def test_canonical_module_owner_from_setup_supports_different_source_name(self):
         with tempfile.TemporaryDirectory() as tmp:

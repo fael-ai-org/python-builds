@@ -92,7 +92,7 @@ class ReleaseInventoryTests(unittest.TestCase):
         self.assertEqual(plan["release_tag"], "old-build-12345")
 
     def test_default_rebuild_after_suffixed_release_gets_fresh_candidate(self):
-        for protected in ({"draft": False}, {"draft": True, "immutable": True}):
+        for protected in ({"draft": False}, {"draft": True, "immutable": True}, {"draft": True}):
             with self.subTest(protected=protected):
                 inventory = self.inventory()
                 inventory.update(tag_name="python-3.12.16-3.13.18-build-111", **protected)
@@ -174,6 +174,30 @@ class ReleaseInventoryTests(unittest.TestCase):
                 with patch("release_asset_download.open_https", return_value=io.BytesIO(body)):
                     with self.assertRaises(ValueError):
                         download_carried_assets(plan, Path(raw), "fael-ai-org/python-builds")
+
+    @patch.dict(os.environ, {"GH_TOKEN": "test"})
+    def test_draft_lookup_pages_by_exact_tag_then_fetches_assets_by_id(self):
+        draft = {"id": 42, "tag_name": "old", "draft": True}
+        pages = [[dict(draft, tag_name="older")] * 100, [draft], [{"name": "archive"}]]
+        responses = [HTTPError("https://api.github.com", 404, "missing", {}, None)]
+        responses.extend(io.BytesIO(json.dumps(page).encode()) for page in pages)
+        with patch("release_inventory.urlopen", side_effect=responses) as api:
+            result = fetch_inventory("old", "owner/repo")
+        self.assertEqual(result, dict(draft, assets=pages[-1], immutable=False))
+        self.assertTrue(api.call_args.args[0].full_url.endswith("/releases/42/assets?per_page=100&page=1"))
+
+    @patch.dict(os.environ, {"GH_TOKEN": "test"})
+    def test_missing_ambiguous_and_invalid_draft_listing(self):
+        draft = {"id": 42, "tag_name": "old", "draft": True}
+        for listing in ([], [draft, draft], {}, [dict(draft, id=False)]):
+            responses = [HTTPError("https://api.github.com", 404, "missing", {}, None),
+                         io.BytesIO(json.dumps(listing).encode())]
+            with self.subTest(listing=listing), patch("release_inventory.urlopen", side_effect=responses):
+                if listing == []:
+                    self.assertEqual(fetch_inventory("old", "owner/repo"), {"assets": []})
+                else:
+                    with self.assertRaises(ValueError):
+                        fetch_inventory("old", "owner/repo")
 
     def test_api_failures_are_not_treated_as_missing_release(self):
         with patch.dict(os.environ, {"GH_TOKEN": "test"}):

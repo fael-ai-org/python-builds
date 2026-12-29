@@ -77,8 +77,26 @@ def fetch_inventory(tag: str, repository: str) -> dict:
         return {"assets": []}
     release = get("/releases/tags/" + quote(tag, safe=""))
     if release is None:
-        return {"assets": []}
-    if release.get("tag_name") != tag or type(release.get("id")) is not int:
+        # GitHub's by-tag endpoint only resolves published releases. Authenticated
+        # release listings also include drafts, even before a Git tag exists.
+        for page in range(1, 101):
+            batch = get(f"/releases?per_page=100&page={page}")
+            if not isinstance(batch, list) or any(not isinstance(row, dict) for row in batch):
+                raise ValueError("Invalid release listing")
+            for row in batch:
+                if row.get("tag_name") == tag:
+                    if release is not None:
+                        raise ValueError("Ambiguous release tag")
+                    release = row
+            if len(batch) < 100:
+                break
+        else:
+            raise ValueError("Release listing exceeds its page limit")
+        if release is None:
+            return {"assets": []}
+    if (not isinstance(release, dict) or release.get("tag_name") != tag
+            or type(release.get("id")) is not int or release["id"] <= 0
+            or type(release.get("draft")) is not bool):
         raise ValueError("Release inventory identity mismatch")
     assets = []
     for page in range(1, 101):

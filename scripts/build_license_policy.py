@@ -237,6 +237,13 @@ class BuildLicenseCollector:
                     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                         digest.update(chunk)
                 self.source_members[relative] = digest.hexdigest()
+        # CPython 3.10 declares these extensions in setup.py, before Setup.stdlib.in.
+        # Bind the two exceptional names to exact paths in the reviewed archive.
+        if prefix.startswith("Python-3.10.") and "setup.py" in self.source_members:
+            for module, owner in (("_hashlib", "Modules/_hashopenssl.c"),
+                                  ("_sqlite3", "Modules/_sqlite/module.c")):
+                if owner in self.source_members:
+                    self.module_owners.add(module)
 
     def _source_identity(self) -> dict:
         return {key: self.policy["distribution"][key] for key in ("source_sha256", "cpython_tag_commit_sha")}
