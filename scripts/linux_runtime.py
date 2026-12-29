@@ -38,7 +38,7 @@ def load_segments(path: Path) -> list[tuple[int, int, int]]:
     return segments
 
 
-def configure_linux_runtime(root: Path) -> None:
+def configure_linux_runtime(root: Path) -> dict[str, str]:
     """Namespace third-party libraries before rewriting every ELF consumer.
 
     SONAME isolation is necessary even without LD_LIBRARY_PATH: an imported
@@ -93,6 +93,7 @@ def configure_linux_runtime(root: Path) -> None:
         relative = os.path.relpath(lib, path.parent).replace(os.sep, "/")
         runpath = "$ORIGIN" if relative == "." else "$ORIGIN/" + relative
         subprocess.run([*command, "--set-rpath", runpath, str(path)], check=True)
+    return {path.name: private for path, private in records}
 
 
 def validate_linux_runtime(root: Path) -> dict:

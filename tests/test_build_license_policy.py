@@ -217,6 +217,23 @@ class BuildLicensePolicyTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         rpm_identity(source)
 
+    def test_same_digest_aliases_follow_exact_linux_rename_map(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage, materials, _, context, _ = self.fixture(Path(tmp))
+            collector = BuildLicenseCollector(materials, context)
+            lib = stage / "python/lib"
+            lib.mkdir(parents=True)
+            names = ("libsqlite3.so", "libsqlite3.so.0", "libsqlite3.so.3.54.1")
+            renamed = {n: "libpyportable-" + "a" * 16 + "-" + n for n in names}
+            for old, new in renamed.items():
+                (lib / new).write_bytes(b"relocated")
+                collector.observed["python/lib/" + old] = ({"kind": "rpm"}, {"input_sha256": "a" * 64})
+            for bad in ({}, {names[0]: "libpyportable-" + "b" * 16 + "-" + names[0]}):
+                with self.assertRaisesRegex(ValueError, "Cannot bind"):
+                    collector.linux_relocated(stage, bad)
+            collector.linux_relocated(stage, renamed)
+            self.assertEqual(set(collector.observed), {"python/lib/" + p for p in renamed.values()})
+
     def test_installed_rpm_modified_bytes_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "example.so"

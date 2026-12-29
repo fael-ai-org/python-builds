@@ -1049,10 +1049,10 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
         if sqlite_prefix is not None:
             bundle_manylinux_sqlite_runtime_libs(python_dir, sqlite_prefix, collector=collector)
         bundle_linux_runtime_dependencies(python_dir, collector=collector)
-        configure_linux_runtime(python_dir)
+        renamed = configure_linux_runtime(python_dir)
         verify_linux_pie_embedding(src_dir, python_dir, env)
         if collector is not None:
-            collector.linux_relocated(stage_dir)
+            collector.linux_relocated(stage_dir, renamed)
     if target_os == "macos":
         bundle_macos_runtime_dependencies(python_dir, collector=collector)
     strip_binaries(python_dir, target_os)

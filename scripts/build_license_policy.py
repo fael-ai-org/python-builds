@@ -358,7 +358,7 @@ class BuildLicenseCollector:
                 raise ValueError("Missing canonical CPython output ownership for " + relative)
             self._record(stage, destination, {"kind": "cpython-source", **self._source_identity()}, {"input_sha256": raw})
 
-    def linux_relocated(self, stage: Path) -> None:
+    def linux_relocated(self, stage: Path, renamed: dict[str, str]) -> None:
         """Follow the runtime owner's content-addressed SONAME rename contract."""
         moved = {}
         for relative, value in self.observed.items():
@@ -367,10 +367,11 @@ class BuildLicenseCollector:
                 moved[relative] = value
                 continue
             prefix = "libpyportable-" + value[1]["input_sha256"][:16] + "-"
-            matches = list((stage / "python" / "lib").glob(prefix + "*"))
-            if len(matches) != 1:
+            private = renamed.get(path.name, "")
+            if (path.parent != stage / "python" / "lib" or not private.startswith(prefix)
+                    or Path(private).name != private or not (path.parent / private).is_file()):
                 raise ValueError("Cannot bind relocated dependency: " + relative)
-            name = matches[0].relative_to(stage).as_posix()
+            name = (path.parent / private).relative_to(stage).as_posix()
             if name in moved and moved[name] != value:
                 raise ValueError("Conflicting relocated dependency inputs")
             moved[name] = value

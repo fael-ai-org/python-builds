@@ -247,7 +247,7 @@ jobs:
           if [[ "${{ matrix.target_os }}" == "linux" ]]; then
             docker run --rm \
               -v "$PWD:/work" \
-              quay.io/pypa/manylinux2014_x86_64 \
+              quay.io/pypa/manylinux2014_x86_64@sha256:dc58399aca4cfb0de257f92e2de71b4f8421e60cce8542fcd5e28df0c0760942 \
               bash -c "
                 yum install -y \
                   libffi-devel \
