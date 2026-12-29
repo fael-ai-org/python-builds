@@ -53,7 +53,15 @@ def rpm_identity(source: Path) -> dict:
     records = _output(["rpm", "-qf", "--qf", "%{FILEDIGESTALGO}\n[%{FILENAMES}\t%{FILEDIGESTS}\n]", str(source)]).splitlines()
     algorithms = {"1": "md5", "2": "sha1", "8": "sha256", "9": "sha384", "10": "sha512"}
     algorithm = algorithms.get(records[0] if records else "")
-    expected = [line.split("\t", 1)[1] for line in records[1:] if line.startswith(str(source) + "\t")]
+    # Merged-/usr systems can record /lib64 while the loader resolves
+    # /usr/lib64. Resolve only the directory, never a different leaf.
+    expected = []
+    for line in records[1:]:
+        filename, separator, checksum = line.partition("\t")
+        member = Path(filename)
+        if separator and member.is_absolute() and member.name == source.name:
+            if member.parent.resolve() == source.parent.resolve():
+                expected.append(checksum)
     if not algorithm or len(expected) != 1 or not expected[0]:
         raise ValueError("RPM dependency has no supported installed-file digest")
     digest = hashlib.new(algorithm)

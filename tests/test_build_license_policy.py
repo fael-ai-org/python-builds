@@ -196,6 +196,27 @@ class BuildLicensePolicyTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "reviewed dependency identity"):
                     collector.copied_dependency(stage, dependency, stage / "python/lib/example.so", "linux")
 
+    @unittest.skipIf(sys.platform == "win32", "Linux RPM directory aliases")
+    def test_rpm_directory_alias_requires_unique_owner_and_unchanged_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            lib = base / "usr/lib64"
+            lib.mkdir(parents=True)
+            alias = base / "lib64"
+            alias.symlink_to(lib, target_is_directory=True)
+            source = lib / "libreadline.so.6.2"
+            source.write_bytes(b"package member")
+            owner = "readline\n0\n6.2\n11\nx86_64\nreadline.src.rpm\nExample"
+            checksum = hashlib.sha256(source.read_bytes()).hexdigest()
+            row = str(alias / source.name) + "\t" + checksum
+            with patch("build_license_policy._output", side_effect=[owner, "8\n" + row]):
+                self.assertEqual(rpm_identity(source)["name"], "readline")
+            for bad in (row + "\n" + str(source) + "\t" + checksum,
+                        str(base / source.name) + "\t" + checksum, row + "0"):
+                with patch("build_license_policy._output", side_effect=[owner, "8\n" + bad]):
+                    with self.assertRaises(ValueError):
+                        rpm_identity(source)
+
     def test_installed_rpm_modified_bytes_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "example.so"
