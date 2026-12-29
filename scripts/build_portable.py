@@ -8,10 +8,12 @@ import json
 import os
 import stat
 import platform
+import shlex
 import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.request
 import urllib.error
 import zipfile
@@ -554,6 +556,9 @@ def unix_build_env(target_os: str, python_version: str, target_arch: str = "x86_
     if target_os == "linux":
         env.setdefault("CC", "gcc")
         env.setdefault("CXX", "g++")
+        # Build the static interpreter library for PIE embedders without
+        # changing flags inherited by extensions installed by downstream users.
+        env["CFLAGS_NODIST"] = f"{env.get('CFLAGS_NODIST', '')} -fPIC".strip()
         sqlite_prefix = manylinux_internal_prefix("sqlite3")
         if sqlite_prefix is not None:
             include_dir = sqlite_prefix / "include"
@@ -943,6 +948,60 @@ def ensure_linux_ssl_module(src_dir: Path, python_dir: Path) -> None:
     raise RuntimeError("Linux build completed without producing the _ssl extension module.")
 
 
+def verify_linux_pie_embedding(src_dir: Path, python_dir: Path, env: dict[str, str]) -> None:
+    """Link the installed archive into a PIE with CPython's own entry object."""
+    interpreter = python_dir / "bin" / "python3"
+    config = json.loads(subprocess.check_output([
+        str(interpreter), "-I", "-S", "-B", "-c",
+        "import json, sysconfig; print(json.dumps(sysconfig.get_config_vars("
+        "'LIBRARY', 'LIBS', 'MODLIBS', 'SYSLIBS')))",
+    ], env=env, text=True, timeout=30))
+    library, *dependencies = config
+    if not library or Path(library).name != library or not library.endswith(".a"):
+        raise RuntimeError("Expected a static Python embedding library")
+    archive = python_dir / "lib" / library
+    if not archive.is_file() or not archive.resolve().is_relative_to(python_dir.resolve()):
+        raise RuntimeError("Installed Python embedding library is missing or external")
+    # Embedders may search either lib/ or the installed config directory.
+    # Proving one copy is insufficient if the other still contains non-PIC objects.
+    for directory in (python_dir / "lib").glob("python*/config*"):
+        alternate = directory / library
+        if not alternate.exists() and not alternate.is_symlink():
+            continue
+        if (not alternate.is_file() or not alternate.resolve().is_relative_to(python_dir.resolve())
+                or (not alternate.samefile(archive) and sha256sum(alternate) != sha256sum(archive))):
+            raise RuntimeError("Inconsistent installed Python embedding libraries")
+    with tempfile.TemporaryDirectory(dir=src_dir) as work:
+        target = Path(work) / "embedding-check"
+        subprocess.run([
+            *shlex.split(env["CC"]), "-fPIE", "-pie", "-Wl,-z,text,-z,relro,-z,now",
+            "-Wl,--export-dynamic", str(src_dir / "Programs" / "python.o"), str(archive),
+            *shlex.split(" ".join(value or "" for value in dependencies)), "-o", str(target),
+        ], env=env, check=True, timeout=120)
+        headers = subprocess.check_output(
+            ["readelf", "-Whld", str(target)], text=True, env={**env, "LC_ALL": "C"}, timeout=30)
+        require_pie_embedding_headers(headers)
+
+
+def require_pie_embedding_headers(headers: str) -> None:
+    """Check the resulting executable, including which library it embedded."""
+    rows = [line.split() for line in headers.splitlines() if line.strip()]
+    dynamic_executable = any(row[:2] == ["Type:", "DYN"] for row in rows)
+    loader = any(row[0] == "INTERP" for row in rows)
+    relro = any(row[0] == "GNU_RELRO" for row in rows)
+    # readelf -W separates R and E but may print RW as a single field.
+    stacks = ["".join(row[6:-1]) for row in rows if row[0] == "GNU_STACK"]
+    loads = ["".join(row[6:-1]) for row in rows if row[0] == "LOAD"]
+    permissions = (stacks == ["RW"] and "RE" in loads
+                   and all(flags in {"R", "RE", "RW"} for flags in loads))
+    immediate = any("(BIND_NOW)" in row or ("(FLAGS)" in row and "BIND_NOW" in row)
+                    or ("(FLAGS_1)" in row and "NOW" in row) for row in rows)
+    shared_python = any("(NEEDED)" in row and "[libpython" in row[-1] for row in rows)
+    if (not all((dynamic_executable, loader, relro, immediate, permissions))
+            or "TEXTREL" in headers or shared_python):
+        raise RuntimeError("Static Python library failed PIE embedding verification")
+
+
 def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str = "x86_64", *, collector=None) -> None:
     archive, _, verified = download_verified_source(version, stage_dir)
     if not verified:
@@ -991,6 +1050,7 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
             bundle_manylinux_sqlite_runtime_libs(python_dir, sqlite_prefix, collector=collector)
         bundle_linux_runtime_dependencies(python_dir, collector=collector)
         configure_linux_runtime(python_dir)
+        verify_linux_pie_embedding(src_dir, python_dir, env)
         if collector is not None:
             collector.linux_relocated(stage_dir)
     if target_os == "macos":

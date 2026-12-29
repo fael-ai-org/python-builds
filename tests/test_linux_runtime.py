@@ -1,15 +1,46 @@
 """Native ELF regression: bundled and host versions must coexist after relocation."""
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from build_portable import require_pie_embedding_headers, unix_build_env, verify_linux_pie_embedding
 from linux_runtime import configure_linux_runtime, validate_linux_runtime
+
+
+class EmbeddingFlagsTests(unittest.TestCase):
+    def test_reject_incomplete_or_shared_embedding_proofs(self):
+        good = "Type: DYN (Position-Independent Executable file)\n INTERP 0x1\n GNU_RELRO 0x2\n 0x1 (FLAGS) BIND_NOW"
+        good += ("\n GNU_STACK 0 0 0 0 0 RW 0x10\n LOAD 0 0 0 0 0 R E 0x1000"
+                 "\n LOAD 0 0 0 0 0 RW 0x1000")
+        require_pie_embedding_headers(good)
+        require_pie_embedding_headers(good.replace("(FLAGS) BIND_NOW", "(FLAGS_1) Flags: NOW PIE"))
+        for invalid in (
+            "", good.replace("Type:", "Missing:"), good.replace("DYN", "EXEC"),
+            good.replace("INTERP", "NOTE"), good.replace("GNU_RELRO", "NOTE"),
+            good.replace("GNU_STACK", "NOTE"), good.replace("RW 0x10", "RWE 0x10", 1),
+            good.replace("R E", "RWE"), good.replace("RW 0x1000", "RW E 0x1000"),
+            good.replace("BIND_NOW", "ORIGIN"), good + "\n 0x16 (TEXTREL) 0x0",
+            good + "\n 0x1 (NEEDED) Shared library: [libpython3.14.so.1.0]",
+        ):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(RuntimeError, "PIE embedding"):
+                require_pie_embedding_headers(invalid)
+
+    def test_pic_stays_in_the_linux_interpreter_build(self):
+        with patch.dict(os.environ, {"CFLAGS": "-O2", "CFLAGS_NODIST": "-fstack-protector-strong"}):
+            env = unix_build_env("linux", "3.14.10")
+            self.assertEqual(env["CFLAGS_NODIST"], "-fstack-protector-strong -fPIC")
+            self.assertEqual(env["CFLAGS"], "-O2")
+            self.assertEqual(os.environ["CFLAGS_NODIST"], "-fstack-protector-strong")
+            self.assertEqual(unix_build_env("windows", "3.14.10")["CFLAGS_NODIST"],
+                             "-fstack-protector-strong")
 
 
 @unittest.skipUnless(sys.platform.startswith("linux"), "Linux ELF test")
@@ -17,6 +48,37 @@ class LinuxRuntimeTests(unittest.TestCase):
     def setUp(self):
         for tool in ("cc", "patchelf", "readelf"):
             self.assertIsNotNone(shutil.which(tool), f"Linux regression requires {tool}")
+
+    def test_embedding_links_installed_static_library_without_publishing_probe(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "bin").mkdir()
+            (root / "lib").mkdir()
+            (root / "Programs").mkdir()
+            interpreter = root / "bin" / "python3"
+            interpreter.symlink_to(sys.executable)
+            import sysconfig
+            library = root / "lib" / sysconfig.get_config_var("LIBRARY")
+            src = root / "entry.c"
+            src.write_text("extern int value(void); int main(void) { return value(); }")
+            subprocess.run(["cc", "-fPIE", "-c", str(src), "-o", str(root / "Programs/python.o")],
+                           check=True)
+            src.write_text("int value(void) { return 0; }")
+            subprocess.run(["cc", "-fPIC", "-c", str(src), "-o", str(root / "value.o")], check=True)
+            env = {**os.environ, "CC": "cc"}
+            with self.assertRaisesRegex(RuntimeError, "missing"):
+                verify_linux_pie_embedding(root, root, env)
+            subprocess.run(["ar", "rcs", str(library), str(root / "value.o")], check=True)
+            before = set(root.rglob("*"))
+            verify_linux_pie_embedding(root, root, env)
+            self.assertEqual(set(root.rglob("*")), before)
+            other = root / "lib" / "python3.fixture" / "config-test" / library.name
+            other.parent.mkdir(parents=True)
+            shutil.copyfile(library, other)
+            verify_linux_pie_embedding(root, root, env)
+            other.write_bytes(b"stale archive")
+            with self.assertRaisesRegex(RuntimeError, "Inconsistent"):
+                verify_linux_pie_embedding(root, root, env)
 
     def library(self, source, output, *options):
         subprocess.run(["cc", "-shared", "-fPIC", str(source), "-o", str(output), *options],
