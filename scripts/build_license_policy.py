@@ -170,7 +170,7 @@ class BuildLicenseCollector:
                 _material(self.materials, record)
         self.observed: dict[str, tuple[dict, dict]] = {}
         self.source_members: dict[str, str] = {}
-        self.wheel_members: dict[str, dict] = {}
+        self.wheel_members: dict[tuple[str, str], dict] = {}
         self.module_owners: set[str] = set()
         self.source_dir: Path | None = None
         self.source_builds: dict[Path, dict] = {}
@@ -203,7 +203,8 @@ class BuildLicenseCollector:
                     data = stream.read()
                     wheel_hash = hashlib.sha256(data).hexdigest()
                     with zipfile.ZipFile(io.BytesIO(data)) as wheel:
-                        metadata_names = [n for n in wheel.namelist() if n.endswith(".dist-info/METADATA")]
+                        metadata_names = [n for n in wheel.namelist()
+                                          if n.count("/") == 1 and n.endswith(".dist-info/METADATA")]
                         if len(metadata_names) != 1:
                             raise ValueError("Bundled wheel lacks unique package metadata")
                         metadata = BytesParser().parsebytes(wheel.read(metadata_names[0]))
@@ -214,7 +215,10 @@ class BuildLicenseCollector:
                                 continue
                             payload = wheel.read(item)
                             if payload[:2] == b"MZ":
-                                self.wheel_members[hashlib.sha256(payload).hexdigest()] = {
+                                key = (_relative(item.filename), hashlib.sha256(payload).hexdigest())
+                                if key in self.wheel_members:
+                                    raise ValueError("Ambiguous bundled native wheel member")
+                                self.wheel_members[key] = {
                                     "kind": "cpython-bundled-wheel", "wheel": PurePosixPath(relative).name,
                                     "wheel_sha256": wheel_hash, "name": metadata["Name"],
                                     "version": metadata["Version"], **self._source_identity()}
@@ -298,8 +302,13 @@ class BuildLicenseCollector:
                 continue
             destination = stage / relative
             raw = _digest(destination)
-            wheel = self.wheel_members.get(raw)
-            if wheel and "/site-packages/pip/_vendor/distlib/" in relative:
+            member = relative.partition("/site-packages/")[2]
+            wheel = self.wheel_members.get((member, raw))
+            if wheel and (
+                (wheel["name"] == "pip" and member.startswith("pip/_vendor/distlib/"))
+                or (target_os == "linux" and wheel["name"] == "setuptools"
+                    and re.fullmatch(r"setuptools/(cli|gui)(-32|-64|-arm64)?\.exe", member))
+            ):
                 self._record(stage, destination, wheel, {"input_sha256": raw})
                 continue
             candidates: list[Path] = []

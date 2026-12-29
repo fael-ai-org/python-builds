@@ -7,6 +7,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -15,7 +16,7 @@ from distribution_licenses import MANIFEST, validate_licenses
 
 
 class BuildLicensePolicyTests(unittest.TestCase):
-    def fixture(self, base):
+    def fixture(self, base, wheels=None):
         stage, materials = base / "stage", base / "materials"
         stage.mkdir()
         (materials / "licenses").mkdir(parents=True)
@@ -25,6 +26,10 @@ class BuildLicensePolicyTests(unittest.TestCase):
         with tarfile.open(source, "w:gz") as package:
             for name, content in {"Modules/Setup.stdlib.in": b"@MODULE__HASHLIB_TRUE@_hashlib _hashopenssl.c\n", "Modules/_hashopenssl.c": b"/* source fixture */"}.items():
                 member = tarfile.TarInfo("Python-3.13.18/" + name)
+                member.size = len(content)
+                package.addfile(member, io.BytesIO(content))
+            for name, content in (wheels or {}).items():
+                member = tarfile.TarInfo("Python-3.13.18/Lib/ensurepip/_bundled/" + name)
                 member.size = len(content)
                 package.addfile(member, io.BytesIO(content))
         context = {"python_version": "3.13.18", "target_os": "linux", "target_arch": "x86_64", "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "cpython_tag_commit_sha": "b" * 40}
@@ -52,6 +57,52 @@ class BuildLicensePolicyTests(unittest.TestCase):
         destination.write_bytes((src / "python").read_bytes())
         collector.capture_cpython(stage, "linux")
         return destination
+
+    def test_linux_bundled_launchers_bind_member_path_and_digest(self):
+        for package, member in (("setuptools", "setuptools/cli-arm64.exe"),
+                                ("pip", "pip/_vendor/distlib/t32.exe")):
+            with self.subTest(package=package), tempfile.TemporaryDirectory() as tmp:
+                buffer = io.BytesIO()
+                with zipfile.ZipFile(buffer, "w") as wheel:
+                    wheel.writestr(package + "-1.dist-info/METADATA", f"Name: {package}\nVersion: 1\n")
+                    wheel.writestr(package + "/_vendor/inner-1.dist-info/METADATA", "Name: inner\nVersion: 1\n")
+                    wheel.writestr(member, b"MZlauncher")
+                filename = package + "-1-py3-none-any.whl"
+                stage, materials, source, context, policy = self.fixture(Path(tmp), {filename: buffer.getvalue()})
+                digest = hashlib.sha256(buffer.getvalue()).hexdigest()
+                identity = dict(policy["components"][0]["provenance"], kind="cpython-bundled-wheel",
+                                wheel=filename, wheel_sha256=digest, name=package, version="1")
+                path = "python/lib/python3.13/site-packages/" + member
+                policy["components"].append(dict(policy["components"][0], id=package, version="1",
+                    origin={"url": "https://example.org/" + filename, "sha256": digest},
+                    provenance=identity, output_patterns=[path]))
+                self.save(materials, policy)
+                collector = BuildLicenseCollector(materials, context)
+                self.built(stage, source, collector)
+                target = stage / path
+                target.parent.mkdir(parents=True)
+                target.write_bytes(b"MZaltered")
+                with self.assertRaisesRegex(ValueError, "ownership"):
+                    collector.capture_cpython(stage, "linux")
+                target.write_bytes(b"MZlauncher")
+                other = target.rename(target.with_name("gui.exe"))
+                with self.assertRaisesRegex(ValueError, "ownership"):
+                    collector.capture_cpython(stage, "linux")
+                other.rename(target)
+                collector.capture_cpython(stage, "linux")
+                collector.install(stage)
+                self.assertTrue(validate_licenses(stage)["passed"])
+
+    def test_competing_top_level_wheel_owners_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            buffer = io.BytesIO()
+            with zipfile.ZipFile(buffer, "w") as wheel:
+                for name in ("first", "second"):
+                    wheel.writestr(name + "-1.dist-info/METADATA", f"Name: {name}\nVersion: 1\n")
+            stage, materials, source, context, _ = self.fixture(
+                Path(tmp), {"first-1-py3-none-any.whl": buffer.getvalue()})
+            with self.assertRaisesRegex(ValueError, "unique package metadata"):
+                BuildLicenseCollector(materials, context).register_source(source, stage / "source")
 
     def test_final_hashes_are_measured_after_relocation_or_strip(self):
         with tempfile.TemporaryDirectory() as tmp:
