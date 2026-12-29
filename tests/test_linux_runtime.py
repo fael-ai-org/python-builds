@@ -11,11 +11,31 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from build_portable import require_pie_embedding_headers, unix_build_env, verify_linux_pie_embedding
+from build_portable import (bundle_linux_runtime_dependencies, require_pie_embedding_headers,
+                            unix_build_env, verify_linux_pie_embedding)
 from linux_runtime import configure_linux_runtime, validate_linux_runtime
 
 
 class EmbeddingFlagsTests(unittest.TestCase):
+    def test_dependency_scan_uses_build_sqlite_search_path(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw)
+            prefix = root / "sqlite3"
+            (prefix / "include").mkdir(parents=True)
+            (prefix / "lib").mkdir()
+            python = root / "python"
+            python.mkdir()
+            binary = python / "_sqlite3.so"
+            binary.touch()
+            with patch("build_portable.manylinux_internal_prefix", return_value=prefix):
+                env = unix_build_env("linux", "3.10.22")
+            self.assertEqual(env["LD_LIBRARY_PATH"].split(os.pathsep)[0], str(prefix / "lib"))
+            with patch("build_portable.subprocess.run") as run:
+                run.return_value.stdout = ""
+                bundle_linux_runtime_dependencies(python, env=env)
+                run.assert_called_once_with(["ldd", str(binary)], env=env, capture_output=True,
+                                            text=True, check=True)
+
     def test_reject_incomplete_or_shared_embedding_proofs(self):
         good = "Type: DYN (Position-Independent Executable file)\n INTERP 0x1\n GNU_RELRO 0x2\n 0x1 (FLAGS) BIND_NOW"
         good += ("\n GNU_STACK 0 0 0 0 0 RW 0x10\n LOAD 0 0 0 0 0 R E 0x1000"

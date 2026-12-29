@@ -735,9 +735,10 @@ def bundle_macos_runtime_dependencies(python_dir: Path, *, collector=None) -> No
             )
 
 
-def linux_runtime_dependencies(binary: Path) -> list[Path]:
+def linux_runtime_dependencies(binary: Path, *, env: dict[str, str]) -> list[Path]:
     result = subprocess.run(
         ["ldd", str(binary)],
+        env=env,
         capture_output=True,
         text=True,
         check=True,
@@ -779,7 +780,7 @@ def should_bundle_linux_dependency(path: Path) -> bool:
     return not any(name.startswith(prefix) for prefix in excluded_name_prefixes)
 
 
-def bundle_linux_runtime_dependencies(python_dir: Path, *, collector=None) -> None:
+def bundle_linux_runtime_dependencies(python_dir: Path, *, env: dict[str, str], collector=None) -> None:
     destination_dir = python_dir / "lib"
     destination_dir.mkdir(parents=True, exist_ok=True)
 
@@ -800,7 +801,9 @@ def bundle_linux_runtime_dependencies(python_dir: Path, *, collector=None) -> No
             continue
         scanned.add(resolved_binary)
 
-        for dependency in linux_runtime_dependencies(binary):
+        # Match the loader search path used by make install. In particular,
+        # CPython 3.10 can reference SQLite by its unversioned library name.
+        for dependency in linux_runtime_dependencies(binary, env=env):
             resolved_dependency = dependency.resolve()
             # Check against the ldd-reported soname (e.g. libpthread.so.0), not
             # the resolved real file (e.g. libpthread-2.17.so on CentOS 7).  On
@@ -1048,7 +1051,7 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
         sqlite_prefix = manylinux_internal_prefix("sqlite3")
         if sqlite_prefix is not None:
             bundle_manylinux_sqlite_runtime_libs(python_dir, sqlite_prefix, collector=collector)
-        bundle_linux_runtime_dependencies(python_dir, collector=collector)
+        bundle_linux_runtime_dependencies(python_dir, env=env, collector=collector)
         renamed = configure_linux_runtime(python_dir)
         verify_linux_pie_embedding(src_dir, python_dir, env)
         if collector is not None:
