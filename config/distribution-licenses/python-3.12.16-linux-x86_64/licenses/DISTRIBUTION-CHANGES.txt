@@ -1,0 +1,1 @@
+Portable Python distribution changes: CPython is built with position-independent static objects and a relocatable SDK layout. Linux S-library names and loader paths are rewritten for private dependency isolation. Source package vendor patches are retained in the included source RPMs. Upstream authors do not endorse these changes.

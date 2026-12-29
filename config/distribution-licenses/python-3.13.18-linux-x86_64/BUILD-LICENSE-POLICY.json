@@ -1,0 +1,1357 @@
+{
+  "schema_version": 1,
+  "distribution": {
+    "python_version": "3.13.18",
+    "target_os": "linux",
+    "target_arch": "x86_64",
+    "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+    "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+  },
+  "components": [
+    {
+      "id": "bzip2-libs",
+      "version": "1.0.6",
+      "license": "bzip2-1.0.6",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/bzip2-1.0.6-13.el7.src.rpm",
+        "sha256": "132b1a84977f5491075073413c42be1d08e20296849efe203b7482c18f9c96b7"
+      },
+      "license_files": [
+        {
+          "path": "licenses/bzip2-libs/LICENSE",
+          "sha256": "4919cfb14a73cd64fcef67b107613970cf1659a09aa675dba31314f373bc7204"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/bzip2-1.0.6-13.el7.src.rpm",
+            "sha256": "132b1a84977f5491075073413c42be1d08e20296849efe203b7482c18f9c96b7"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libbz2.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "bzip2-libs",
+        "epoch": "0",
+        "version": "1.0.6",
+        "release": "13.el7",
+        "arch": "x86_64",
+        "source_rpm": "bzip2-1.0.6-13.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "expat",
+      "version": "2.1.0",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/updates/Source/SPackages/expat-2.1.0-15.el7_9.src.rpm",
+        "sha256": "d70e3bdce754b49decc74f25383590b56b46b4726a5069d396c62f9fe4ae3db9"
+      },
+      "license_files": [
+        {
+          "path": "licenses/expat/COPYING",
+          "sha256": "f6eeb2310d0b00e5cecac39c73a0696a5bdbfb754b26325ed5a502fc1a6c338c"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/expat-2.1.0-15.el7_9.src.rpm",
+            "sha256": "d70e3bdce754b49decc74f25383590b56b46b4726a5069d396c62f9fe4ae3db9"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libexpat.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "expat",
+        "epoch": "0",
+        "version": "2.1.0",
+        "release": "15.el7_9",
+        "arch": "x86_64",
+        "source_rpm": "expat-2.1.0-15.el7_9.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "fontconfig",
+      "version": "2.13.0",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/fontconfig-2.13.0-4.3.el7.src.rpm",
+        "sha256": "a9aab224f56ccb32f6c2ce57670d792dfeae8cd7b5ee18046cade1ae0ca3f0b2"
+      },
+      "license_files": [
+        {
+          "path": "licenses/fontconfig/COPYING",
+          "sha256": "fa4cd9ab005185e10cd8f7504518856c7dd36c01e766c2bac87f4fc638e9f886"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/fontconfig-2.13.0-4.3.el7.src.rpm",
+            "sha256": "a9aab224f56ccb32f6c2ce57670d792dfeae8cd7b5ee18046cade1ae0ca3f0b2"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libfontconfig.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "fontconfig",
+        "epoch": "0",
+        "version": "2.13.0",
+        "release": "4.3.el7",
+        "arch": "x86_64",
+        "source_rpm": "fontconfig-2.13.0-4.3.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "freetype",
+      "version": "2.8",
+      "license": "FTL AND BSD-3-Clause AND MIT AND Zlib AND LicenseRef-Public-Domain",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/updates/Source/SPackages/freetype-2.8-14.el7_9.1.src.rpm",
+        "sha256": "a3f2f8e82138c5951cccdf8dacae2808e4c908963d49e07c7a945e2ca07fc396"
+      },
+      "license_files": [
+        {
+          "path": "licenses/freetype/FTL.TXT",
+          "sha256": "4a9a548027a2c1d37788519dea833294c9c81f1ebc280e817f41f50d0c642d78"
+        },
+        {
+          "path": "licenses/freetype/LICENSE.TXT",
+          "sha256": "fd056de4196903a676208ef58cfddafc7d583d1f28fa2e44c309cf84a59e62fb"
+        },
+        {
+          "path": "licenses/freetype/ATTRIBUTION.txt",
+          "sha256": "f834875266e76e6f4600dae136c3b383b34afec4d325ae1e3850b3c92796c276"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/freetype-2.8-14.el7_9.1.src.rpm",
+            "sha256": "a3f2f8e82138c5951cccdf8dacae2808e4c908963d49e07c7a945e2ca07fc396"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libfreetype.so.6"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "freetype",
+        "epoch": "0",
+        "version": "2.8",
+        "release": "14.el7_9.1",
+        "arch": "x86_64",
+        "source_rpm": "freetype-2.8-14.el7_9.1.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libX11",
+      "version": "1.6.7",
+      "license": "MIT",
+      "origin": {
+        "url": "https://buildlogs.centos.org/c7.2009.u.x86_64/libX11/20240320160434/1.6.7-5.el7_9.x86_64/libX11-1.6.7-5.el7_9.src.rpm",
+        "sha256": "bf4464383c30376ecee84dfdf7d899807506b3254d525fcf0e15114edcf5d606"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libX11/COPYING",
+          "sha256": "2daec087a88e7c9b8082557cdeebad5bbb8155a4137472f0b22e269cd99d0c1e"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libX11-1.6.7-5.el7_9.src.rpm",
+            "sha256": "bf4464383c30376ecee84dfdf7d899807506b3254d525fcf0e15114edcf5d606"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libX11.so.6"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libX11",
+        "epoch": "0",
+        "version": "1.6.7",
+        "release": "5.el7_9",
+        "arch": "x86_64",
+        "source_rpm": "libX11-1.6.7-5.el7_9.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libXau",
+      "version": "1.0.8",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/libXau-1.0.8-2.1.el7.src.rpm",
+        "sha256": "5a69c64dbcab0c437449eb5cbac15b167dbb456a6b14d2fcd6a4d8b20d14064c"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libXau/COPYING",
+          "sha256": "56abe29bb1d9806a9e04fa9f80fed2c0f18027594df3f098148d814aef6bddfa"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libXau-1.0.8-2.1.el7.src.rpm",
+            "sha256": "5a69c64dbcab0c437449eb5cbac15b167dbb456a6b14d2fcd6a4d8b20d14064c"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libXau.so.6"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libXau",
+        "epoch": "0",
+        "version": "1.0.8",
+        "release": "2.1.el7",
+        "arch": "x86_64",
+        "source_rpm": "libXau-1.0.8-2.1.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libXft",
+      "version": "2.3.2",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/libXft-2.3.2-2.el7.src.rpm",
+        "sha256": "89d8d6243f1963c2d27ec03c3959c37cd92938ee63ea10442bf51a9e32dc14d4"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libXft/COPYING",
+          "sha256": "7cda22286b1379b9b73df695f72cbad36595e65b039a5fbc5c89b69ecc44438c"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libXft-2.3.2-2.el7.src.rpm",
+            "sha256": "89d8d6243f1963c2d27ec03c3959c37cd92938ee63ea10442bf51a9e32dc14d4"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libXft.so.2"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libXft",
+        "epoch": "0",
+        "version": "2.3.2",
+        "release": "2.el7",
+        "arch": "x86_64",
+        "source_rpm": "libXft-2.3.2-2.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libXrender",
+      "version": "0.9.10",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/libXrender-0.9.10-1.el7.src.rpm",
+        "sha256": "11f9d2e60522786de97d9c9596f3f19eac9c706e4cac44f4dee1bd7455466ff0"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libXrender/COPYING",
+          "sha256": "bbe1db89c48816c48248796adac91defd8fbde1141b145f01511781ab87f29a1"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libXrender-0.9.10-1.el7.src.rpm",
+            "sha256": "11f9d2e60522786de97d9c9596f3f19eac9c706e4cac44f4dee1bd7455466ff0"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libXrender.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libXrender",
+        "epoch": "0",
+        "version": "0.9.10",
+        "release": "1.el7",
+        "arch": "x86_64",
+        "source_rpm": "libXrender-0.9.10-1.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libffi",
+      "version": "3.0.13",
+      "license": "MIT AND LicenseRef-Public-Domain",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/libffi-3.0.13-19.el7.src.rpm",
+        "sha256": "32e2d46c0e249b6c370600effe8ccc576b4cd0dbccf5e58206fd05182756f8a8"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libffi/LICENSE",
+          "sha256": "414f460aed519486beb78e92ea712c9ccf87c1acfb735a82d301f4cdf06f48e3"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libffi-3.0.13-19.el7.src.rpm",
+            "sha256": "32e2d46c0e249b6c370600effe8ccc576b4cd0dbccf5e58206fd05182756f8a8"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libffi.so.6"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libffi",
+        "epoch": "0",
+        "version": "3.0.13",
+        "release": "19.el7",
+        "arch": "x86_64",
+        "source_rpm": "libffi-3.0.13-19.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libpng",
+      "version": "1.5.13",
+      "license": "Libpng",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/libpng-1.5.13-8.el7.src.rpm",
+        "sha256": "b2398d8833a79be1b95ac156cfde736672aba2b3798bc50870ede757b36c67ed"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libpng/LICENSE",
+          "sha256": "765fadfb74d68bc20c6793ade8e8d8942a02af17f823e4eec04ab02de4c9f1f4"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libpng-1.5.13-8.el7.src.rpm",
+            "sha256": "b2398d8833a79be1b95ac156cfde736672aba2b3798bc50870ede757b36c67ed"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libpng15.so.15"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libpng",
+        "epoch": "2",
+        "version": "1.5.13",
+        "release": "8.el7",
+        "arch": "x86_64",
+        "source_rpm": "libpng-1.5.13-8.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libuuid",
+      "version": "2.23.2",
+      "license": "BSD-3-Clause",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/updates/Source/SPackages/util-linux-2.23.2-65.el7_9.1.src.rpm",
+        "sha256": "aa85c8f6443d8843a3b5c3ed23f38e42f5bc5d4818e650aad5ba1048a7e413b2"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libuuid/COPYING",
+          "sha256": "18a4a3931b5b703202793f7ec14b07639dd6b502162049f66250aa6445032ae3"
+        },
+        {
+          "path": "licenses/libuuid/COPYING.BSD-3",
+          "sha256": "9b718a9460fed5952466421235bc79eb49d4e9eacc920d7a9dd6285ab8fd6c6d"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/util-linux-2.23.2-65.el7_9.1.src.rpm",
+            "sha256": "aa85c8f6443d8843a3b5c3ed23f38e42f5bc5d4818e650aad5ba1048a7e413b2"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libuuid.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libuuid",
+        "epoch": "0",
+        "version": "2.23.2",
+        "release": "65.el7_9.1",
+        "arch": "x86_64",
+        "source_rpm": "util-linux-2.23.2-65.el7_9.1.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "libxcb",
+      "version": "1.13",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/libxcb-1.13-1.el7.src.rpm",
+        "sha256": "832f0b8eb643189e2769538dca574a4a18e8a894c0af1fdff1becdb8c8555e36"
+      },
+      "license_files": [
+        {
+          "path": "licenses/libxcb/COPYING",
+          "sha256": "c5ffbfeaa501071ceeb97b7de2c0d703fdaa35de01c0fb6cbac1c28453a3e9fd"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/libxcb-1.13-1.el7.src.rpm",
+            "sha256": "832f0b8eb643189e2769538dca574a4a18e8a894c0af1fdff1becdb8c8555e36"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libxcb.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "libxcb",
+        "epoch": "0",
+        "version": "1.13",
+        "release": "1.el7",
+        "arch": "x86_64",
+        "source_rpm": "libxcb-1.13-1.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "ncurses-libs",
+      "version": "5.9",
+      "license": "MIT",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/ncurses-5.9-14.20130511.el7_4.src.rpm",
+        "sha256": "7250cb2d8e0dbaf1ec64be098662858486948eb53c3e924b9de873e40857b236"
+      },
+      "license_files": [
+        {
+          "path": "licenses/ncurses-libs/README",
+          "sha256": "c6842b0dc7af8a79a835690046a55899c62c164aec1342ad9acf933543dfe8f5"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/ncurses-5.9-14.20130511.el7_4.src.rpm",
+            "sha256": "7250cb2d8e0dbaf1ec64be098662858486948eb53c3e924b9de873e40857b236"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libtinfo.so.5",
+        "python/lib/libpyportable-*-libncursesw.so.5",
+        "python/lib/libpyportable-*-libpanelw.so.5"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "ncurses-libs",
+        "epoch": "0",
+        "version": "5.9",
+        "release": "14.20130511.el7_4",
+        "arch": "x86_64",
+        "source_rpm": "ncurses-5.9-14.20130511.el7_4.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "readline",
+      "version": "6.2",
+      "license": "GPL-3.0-or-later",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/os/Source/SPackages/readline-6.2-11.el7.src.rpm",
+        "sha256": "9678eb2f67b1784e5fba3ed0d59cba3ce6f3a3936936dfae956f7aed44b4cbf0"
+      },
+      "license_files": [
+        {
+          "path": "licenses/readline/COPYING",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/readline-6.2-11.el7.src.rpm",
+            "sha256": "9678eb2f67b1784e5fba3ed0d59cba3ce6f3a3936936dfae956f7aed44b4cbf0"
+          },
+          {
+            "path": "licenses/source/Python-3.13.18.tgz",
+            "sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a"
+          }
+        ],
+        "build-instructions": [
+          {
+            "path": "licenses/BUILDING.txt",
+            "sha256": "d3639ef2b9ab4ac60f970bf1e1c0f6b2413bd41dd3af1d007adc06ff9363cfd9"
+          },
+          {
+            "path": "licenses/build/build_portable.py",
+            "sha256": "faec53b1e6188a51d0fe5f1ec65d374144d77db60d80406a7559a9cdcbdf4cc7"
+          },
+          {
+            "path": "licenses/build/linux_runtime.py",
+            "sha256": "95b2a2fc873e87bd3c3091e83b6adb7e23aee0d3ee18bcbcf5721b9730687179"
+          },
+          {
+            "path": "licenses/build/build_license_policy.py",
+            "sha256": "8b3cf4b14dd2b40e1145ce39194030628f7c3d4cd392f91214dd7a51dfc662d8"
+          },
+          {
+            "path": "licenses/build/resolve_latest_patch.py",
+            "sha256": "a26af5f590f0425e3cc83375c5ef1f1bafe1d740eec76224a1030ede391620fc"
+          },
+          {
+            "path": "licenses/build/source_rpm.py",
+            "sha256": "710b8014ad36cfae1e4c2bd86974b82b4040791ba2f8d3f47cac732edca816b0"
+          },
+          {
+            "path": "licenses/build/distribution_licenses.py",
+            "sha256": "9afa2a902201b5e5b76d8107a460894c695d3e5bb771bd8a77255aa92aa2feec"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libreadline.so.6"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "readline",
+        "epoch": "0",
+        "version": "6.2",
+        "release": "11.el7",
+        "arch": "x86_64",
+        "source_rpm": "readline-6.2-11.el7.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "xz-libs",
+      "version": "5.2.2",
+      "license": "LicenseRef-Public-Domain",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/updates/Source/SPackages/xz-5.2.2-2.el7_9.src.rpm",
+        "sha256": "0d2e8869dac71d85de14a678e54c2a4bb4e7bd8a059b18d09523a2dabd81207f"
+      },
+      "license_files": [
+        {
+          "path": "licenses/xz-libs/COPYING",
+          "sha256": "c4f8e14fafe458d84808a4cd8b69f94673ebe2bf8fc992291629a69ac12218f8"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/xz-5.2.2-2.el7_9.src.rpm",
+            "sha256": "0d2e8869dac71d85de14a678e54c2a4bb4e7bd8a059b18d09523a2dabd81207f"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-liblzma.so.5"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "xz-libs",
+        "epoch": "0",
+        "version": "5.2.2",
+        "release": "2.el7_9",
+        "arch": "x86_64",
+        "source_rpm": "xz-5.2.2-2.el7_9.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "zlib",
+      "version": "1.2.7",
+      "license": "Zlib",
+      "origin": {
+        "url": "https://vault.centos.org/7.9.2009/updates/Source/SPackages/zlib-1.2.7-21.el7_9.src.rpm",
+        "sha256": "706518173d35e91b24ac5eee986d074ba9e200c67f26a9028c2e4c1c9713c13c"
+      },
+      "license_files": [
+        {
+          "path": "licenses/zlib/README",
+          "sha256": "a4dfc7f4225a68315763aafb536428852aff6dd3135ab4e0cdc9e3e6a65fd796"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "corresponding-source": [
+          {
+            "path": "licenses/source/zlib-1.2.7-21.el7_9.src.rpm",
+            "sha256": "706518173d35e91b24ac5eee986d074ba9e200c67f26a9028c2e4c1c9713c13c"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libz.so.1"
+      ],
+      "provenance": {
+        "kind": "rpm",
+        "name": "zlib",
+        "epoch": "0",
+        "version": "1.2.7",
+        "release": "21.el7_9",
+        "arch": "x86_64",
+        "source_rpm": "zlib-1.2.7-21.el7_9.src.rpm",
+        "vendor": "CentOS"
+      }
+    },
+    {
+      "id": "openssl",
+      "version": "3.0.21",
+      "license": "Apache-2.0",
+      "origin": {
+        "url": "https://www.openssl.org/source/openssl-3.0.21.tar.gz",
+        "sha256": "617e29af8e421f46649484a4937e48c685e47f46488167c982f88bc4ec1d522f"
+      },
+      "license_files": [
+        {
+          "path": "licenses/openssl/b03e83e0a8-LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libssl.so.3",
+        "python/lib/libpyportable-*-libcrypto.so.3"
+      ],
+      "provenance": {
+        "kind": "source-build",
+        "component": "openssl",
+        "version": "3.0.21",
+        "source_sha256": "617e29af8e421f46649484a4937e48c685e47f46488167c982f88bc4ec1d522f"
+      }
+    },
+    {
+      "id": "tcl",
+      "version": "8.6.18",
+      "license": "TCL",
+      "origin": {
+        "url": "https://prdownloads.sourceforge.net/tcl/tcl8.6.18-src.tar.gz",
+        "sha256": "14f9af32b1767ff718477a8f974ad03c34341097e6b43f4ce54644ee974e268e"
+      },
+      "license_files": [
+        {
+          "path": "licenses/tcl/19b7859135-license.terms",
+          "sha256": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libtcl8.6.so"
+      ],
+      "provenance": {
+        "kind": "reviewed-native-input",
+        "input_sha256": "d28f3bfa58ab2a95d7ad578878c746d5f7573021a4a23dca620d378be033610a"
+      }
+    },
+    {
+      "id": "tk",
+      "version": "8.6.18",
+      "license": "TCL",
+      "origin": {
+        "url": "https://prdownloads.sourceforge.net/tcl/tk8.6.18-src.tar.gz",
+        "sha256": "95cd528a80f5e4bdb557af9b14a7197d6860793a3894e25e7c9fad2ed05d4c3c"
+      },
+      "license_files": [
+        {
+          "path": "licenses/tk/c1da9a9b8c-license.terms",
+          "sha256": "2cde822b93ca16ae535c954b7dfe658b4ad10df2a193628d1b358f1765e8b198"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libtk8.6.so"
+      ],
+      "provenance": {
+        "kind": "reviewed-native-input",
+        "input_sha256": "cbe855b348f6185bc21444764011fbb18025d1fc4a07fccffb2a9cda720e5231"
+      }
+    },
+    {
+      "id": "sqlite",
+      "version": "3.54.1",
+      "license": "LicenseRef-Public-Domain",
+      "origin": {
+        "url": "https://www.sqlite.org/2026/sqlite-autoconf-3540100.tar.gz",
+        "sha256": "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+      },
+      "license_files": [
+        {
+          "path": "licenses/sqlite/sqlite3-source-header.txt",
+          "sha256": "f73457489d4f360df9671e8ea7c61263fda320a19af8b142a686b4fbbb4dcfc3"
+        },
+        {
+          "path": "licenses/sqlite/584254d679-LICENSE",
+          "sha256": "679b9208e67df09977456d1d2ae4d885b9badf02c47b45a28cf95ee27c14cb18"
+        },
+        {
+          "path": "licenses/sqlite/f7e4d7b667-license.terms",
+          "sha256": "66e056b6e8687f32af30d5187611b98b12a8f46f07aaf62f43585f276e8f0ac9"
+        }
+      ],
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ],
+        "notice": [
+          {
+            "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+            "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/lib/libpyportable-*-libsqlite3.so",
+        "python/lib/libpyportable-*-libsqlite3.so.0",
+        "python/lib/libpyportable-*-libsqlite3.so.3.54.1"
+      ],
+      "provenance": {
+        "kind": "reviewed-native-input",
+        "input_sha256": "49e4b34f62673d49a23e8732fd724e764de79653cd826f17282631eeacb6e6bf"
+      }
+    },
+    {
+      "id": "embedded-distlib-t32",
+      "version": "26.2.2",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl",
+        "sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+      },
+      "license_files": [
+        {
+          "path": "licenses/distlib/be4c51cbff-CONTRIBUTORS.txt",
+          "sha256": "7acbe836284beb8f0ac9e721fe613cc2fdc4ba0ea20788a878cffdf8f3f1391a"
+        },
+        {
+          "path": "licenses/distlib/6df90f1b4f-LICENSE.txt",
+          "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d"
+        }
+      ],
+      "obligations": {},
+      "output_patterns": [
+        "python/lib/python3.13/site-packages/pip/_vendor/distlib/t32.exe"
+      ],
+      "embedded_component": {
+        "version": "0.4.2",
+        "origin": {
+          "url": "https://files.pythonhosted.org/packages/46/8d/873e9252ea2c0e0c857884e0a2899ec43ade132345df1925ef24cbe64f18/distlib-0.4.2.tar.gz",
+          "sha256": "baeb401c90f27acd15c4861ae0847d1e731c27ac3dbf4210643ba61fa1e813db",
+          "vendored_parent": "Python-3.13.18/Lib/ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+          "vendored_parent_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+        },
+        "name": "distlib"
+      },
+      "provenance": {
+        "kind": "cpython-bundled-wheel",
+        "wheel": "pip-26.2.2-py3-none-any.whl",
+        "wheel_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        "name": "pip",
+        "version": "26.2.2",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    },
+    {
+      "id": "embedded-distlib-t64-arm",
+      "version": "26.2.2",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl",
+        "sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+      },
+      "license_files": [
+        {
+          "path": "licenses/distlib/be4c51cbff-CONTRIBUTORS.txt",
+          "sha256": "7acbe836284beb8f0ac9e721fe613cc2fdc4ba0ea20788a878cffdf8f3f1391a"
+        },
+        {
+          "path": "licenses/distlib/6df90f1b4f-LICENSE.txt",
+          "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d"
+        }
+      ],
+      "obligations": {},
+      "output_patterns": [
+        "python/lib/python3.13/site-packages/pip/_vendor/distlib/t64-arm.exe"
+      ],
+      "embedded_component": {
+        "version": "0.4.2",
+        "origin": {
+          "url": "https://files.pythonhosted.org/packages/46/8d/873e9252ea2c0e0c857884e0a2899ec43ade132345df1925ef24cbe64f18/distlib-0.4.2.tar.gz",
+          "sha256": "baeb401c90f27acd15c4861ae0847d1e731c27ac3dbf4210643ba61fa1e813db",
+          "vendored_parent": "Python-3.13.18/Lib/ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+          "vendored_parent_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+        },
+        "name": "distlib"
+      },
+      "provenance": {
+        "kind": "cpython-bundled-wheel",
+        "wheel": "pip-26.2.2-py3-none-any.whl",
+        "wheel_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        "name": "pip",
+        "version": "26.2.2",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    },
+    {
+      "id": "embedded-distlib-t64",
+      "version": "26.2.2",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl",
+        "sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+      },
+      "license_files": [
+        {
+          "path": "licenses/distlib/be4c51cbff-CONTRIBUTORS.txt",
+          "sha256": "7acbe836284beb8f0ac9e721fe613cc2fdc4ba0ea20788a878cffdf8f3f1391a"
+        },
+        {
+          "path": "licenses/distlib/6df90f1b4f-LICENSE.txt",
+          "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d"
+        }
+      ],
+      "obligations": {},
+      "output_patterns": [
+        "python/lib/python3.13/site-packages/pip/_vendor/distlib/t64.exe"
+      ],
+      "embedded_component": {
+        "version": "0.4.2",
+        "origin": {
+          "url": "https://files.pythonhosted.org/packages/46/8d/873e9252ea2c0e0c857884e0a2899ec43ade132345df1925ef24cbe64f18/distlib-0.4.2.tar.gz",
+          "sha256": "baeb401c90f27acd15c4861ae0847d1e731c27ac3dbf4210643ba61fa1e813db",
+          "vendored_parent": "Python-3.13.18/Lib/ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+          "vendored_parent_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+        },
+        "name": "distlib"
+      },
+      "provenance": {
+        "kind": "cpython-bundled-wheel",
+        "wheel": "pip-26.2.2-py3-none-any.whl",
+        "wheel_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        "name": "pip",
+        "version": "26.2.2",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    },
+    {
+      "id": "embedded-distlib-w32",
+      "version": "26.2.2",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl",
+        "sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+      },
+      "license_files": [
+        {
+          "path": "licenses/distlib/be4c51cbff-CONTRIBUTORS.txt",
+          "sha256": "7acbe836284beb8f0ac9e721fe613cc2fdc4ba0ea20788a878cffdf8f3f1391a"
+        },
+        {
+          "path": "licenses/distlib/6df90f1b4f-LICENSE.txt",
+          "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d"
+        }
+      ],
+      "obligations": {},
+      "output_patterns": [
+        "python/lib/python3.13/site-packages/pip/_vendor/distlib/w32.exe"
+      ],
+      "embedded_component": {
+        "version": "0.4.2",
+        "origin": {
+          "url": "https://files.pythonhosted.org/packages/46/8d/873e9252ea2c0e0c857884e0a2899ec43ade132345df1925ef24cbe64f18/distlib-0.4.2.tar.gz",
+          "sha256": "baeb401c90f27acd15c4861ae0847d1e731c27ac3dbf4210643ba61fa1e813db",
+          "vendored_parent": "Python-3.13.18/Lib/ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+          "vendored_parent_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+        },
+        "name": "distlib"
+      },
+      "provenance": {
+        "kind": "cpython-bundled-wheel",
+        "wheel": "pip-26.2.2-py3-none-any.whl",
+        "wheel_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        "name": "pip",
+        "version": "26.2.2",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    },
+    {
+      "id": "embedded-distlib-w64-arm",
+      "version": "26.2.2",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl",
+        "sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+      },
+      "license_files": [
+        {
+          "path": "licenses/distlib/be4c51cbff-CONTRIBUTORS.txt",
+          "sha256": "7acbe836284beb8f0ac9e721fe613cc2fdc4ba0ea20788a878cffdf8f3f1391a"
+        },
+        {
+          "path": "licenses/distlib/6df90f1b4f-LICENSE.txt",
+          "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d"
+        }
+      ],
+      "obligations": {},
+      "output_patterns": [
+        "python/lib/python3.13/site-packages/pip/_vendor/distlib/w64-arm.exe"
+      ],
+      "embedded_component": {
+        "version": "0.4.2",
+        "origin": {
+          "url": "https://files.pythonhosted.org/packages/46/8d/873e9252ea2c0e0c857884e0a2899ec43ade132345df1925ef24cbe64f18/distlib-0.4.2.tar.gz",
+          "sha256": "baeb401c90f27acd15c4861ae0847d1e731c27ac3dbf4210643ba61fa1e813db",
+          "vendored_parent": "Python-3.13.18/Lib/ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+          "vendored_parent_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+        },
+        "name": "distlib"
+      },
+      "provenance": {
+        "kind": "cpython-bundled-wheel",
+        "wheel": "pip-26.2.2-py3-none-any.whl",
+        "wheel_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        "name": "pip",
+        "version": "26.2.2",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    },
+    {
+      "id": "embedded-distlib-w64",
+      "version": "26.2.2",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://files.pythonhosted.org/packages/3f/06/3e4420302363fbb71be3c7f35ce042f54bfca330e3e66b3a2e3c4cca579f/pip-26.2.2-py3-none-any.whl",
+        "sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+      },
+      "license_files": [
+        {
+          "path": "licenses/distlib/be4c51cbff-CONTRIBUTORS.txt",
+          "sha256": "7acbe836284beb8f0ac9e721fe613cc2fdc4ba0ea20788a878cffdf8f3f1391a"
+        },
+        {
+          "path": "licenses/distlib/6df90f1b4f-LICENSE.txt",
+          "sha256": "808e10c8a6ab8deb149ff9b3fb19f447a808094606d712a9ca57fead3552599d"
+        }
+      ],
+      "obligations": {},
+      "output_patterns": [
+        "python/lib/python3.13/site-packages/pip/_vendor/distlib/w64.exe"
+      ],
+      "embedded_component": {
+        "version": "0.4.2",
+        "origin": {
+          "url": "https://files.pythonhosted.org/packages/46/8d/873e9252ea2c0e0c857884e0a2899ec43ade132345df1925ef24cbe64f18/distlib-0.4.2.tar.gz",
+          "sha256": "baeb401c90f27acd15c4861ae0847d1e731c27ac3dbf4210643ba61fa1e813db",
+          "vendored_parent": "Python-3.13.18/Lib/ensurepip/_bundled/pip-26.2.2-py3-none-any.whl",
+          "vendored_parent_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70"
+        },
+        "name": "distlib"
+      },
+      "provenance": {
+        "kind": "cpython-bundled-wheel",
+        "wheel": "pip-26.2.2-py3-none-any.whl",
+        "wheel_sha256": "fd7f4dfa8190e014013b9f08f3e973f4e4c26ffd179a204895533a7254813a70",
+        "name": "pip",
+        "version": "26.2.2",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    },
+    {
+      "id": "cpython",
+      "version": "3.13.18",
+      "license": "PSF-2.0",
+      "origin": {
+        "url": "https://www.python.org/ftp/python/3.13.18/Python-3.13.18.tgz",
+        "sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a"
+      },
+      "license_files": [
+        {
+          "path": "licenses/cpython/LICENSE.txt",
+          "sha256": "78b12c3a81360b357002334f0e70ea0e92eebf7a9b358805c03c48484945f3bb"
+        },
+        {
+          "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+          "sha256": "952ac05720d7f1dcb63589b35eb0931b1442eb250230a4ad31198eddf0ad6abc"
+        }
+      ],
+      "obligations": {
+        "corresponding-source": [
+          {
+            "path": "licenses/source/Python-3.13.18.tgz",
+            "sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a"
+          }
+        ],
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "64386243cf6d89869c6908345867c74c5c431f515bbbcfb41fcbf8f77e0a0b8b"
+          }
+        ]
+      },
+      "output_patterns": [
+        "python/bin/python3",
+        "python/bin/python3.13",
+        "python/lib/python3.13/config-3.13-x86_64-linux-gnu/python.o",
+        "python/lib/python3.13/lib-dynload/_asyncio.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_bisect.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_blake2.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_bz2.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_codecs_cn.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_codecs_hk.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_codecs_iso2022.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_codecs_jp.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_codecs_kr.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_codecs_tw.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_contextvars.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_csv.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_ctypes.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_ctypes_test.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_curses.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_curses_panel.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_datetime.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_decimal.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_elementtree.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_hashlib.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_heapq.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_interpchannels.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_interpqueues.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_interpreters.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_json.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_lsprof.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_lzma.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_md5.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_multibytecodec.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_multiprocessing.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_opcode.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_pickle.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_posixshmem.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_posixsubprocess.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_queue.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_random.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_sha1.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_sha2.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_sha3.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_socket.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_sqlite3.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_ssl.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_statistics.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_struct.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testbuffer.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testcapi.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testclinic.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testclinic_limited.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testexternalinspection.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testimportmultiple.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testinternalcapi.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testlimitedcapi.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testmultiphase.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_testsinglephase.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_tkinter.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_uuid.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_xxtestfuzz.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/_zoneinfo.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/array.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/binascii.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/cmath.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/fcntl.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/grp.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/math.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/mmap.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/pyexpat.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/readline.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/resource.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/select.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/syslog.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/termios.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/unicodedata.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/xxlimited.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/xxlimited_35.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/xxsubtype.cpython-313-x86_64-linux-gnu.so",
+        "python/lib/python3.13/lib-dynload/zlib.cpython-313-x86_64-linux-gnu.so"
+      ],
+      "provenance": {
+        "kind": "cpython-source",
+        "source_sha256": "99dbc847fb6a3fb26358370fb4c591215864116ebb584f2b89ab0b74c51dfa2a",
+        "cpython_tag_commit_sha": "0d4bd512fc429e3d4eacdd113c975e161f21644d"
+      }
+    }
+  ],
+  "kind": "build-source-policy"
+}

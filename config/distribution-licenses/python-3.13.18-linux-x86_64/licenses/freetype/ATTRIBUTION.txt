@@ -1,0 +1,1 @@
+This software uses the FreeType Project (www.freetype.org). Copyright 1996-2017 by David Turner, Robert Wilhelm, and Werner Lemberg. All rights reserved.

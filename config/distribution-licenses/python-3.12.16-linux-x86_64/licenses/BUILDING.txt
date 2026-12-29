@@ -1,0 +1,7 @@
+Portable CPython 3.12.16 for Linux x86_64
+
+Use a separate build directory. The public python-builds repository at the build commit recorded in the release state supplies the workflow, policies and notices. The build scripts in licenses/build reproduce the producer used for this target. From the repository root, use the Linux container and development packages listed in .github/workflows/build-python.yml, then run
+
+/opt/python/cp312-cp312/bin/python scripts/build_portable.py 3.12 --python-version 3.12.16 --cpython-tag v3.12.16 --cpython-tag-commit-sha 2c2462afc5d978d31f3d073001fc202d269917ff --target-os linux --target-arch x86_64 --output-dir dist
+
+The builder uses a position-independent static library, copies dependencies, rewrites private library names and loader paths and validates the embedding link. To rebuild vendor RPM components, use the matching CentOS 7 build environment with rpmbuild and the BuildRequires listed in each source RPM spec. Run rpmbuild --rebuild on the corresponding licenses/source/*.src.rpm individually. The packaged spec applies the included vendor patches. Keep modified installations separate from the original runtime. Upstream download access is required for the build.
