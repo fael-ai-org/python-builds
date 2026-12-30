@@ -573,7 +573,9 @@
         "kind": "windows-external",
         "input_sha256": "9864a474f6b37a6567554e3c6211befaf4dcfc84bc1ce1dd92115651711f62dc",
         "external_paths": [
-          "externals/tcltk-9.0.5.0/amd64/lib/nmake/x86_64-w64-mingw32-nmakehlp.exe"
+          "externals/tcltk-9.0.5.0/amd64/lib/nmake/x86_64-w64-mingw32-nmakehlp.exe",
+          "externals/tcltk-9.0.5.0/arm64/lib/nmake/x86_64-w64-mingw32-nmakehlp.exe",
+          "externals/tcltk-9.0.5.0/win32/lib/nmake/x86_64-w64-mingw32-nmakehlp.exe"
         ],
         "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
         "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
