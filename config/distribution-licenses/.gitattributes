@@ -1,2 +1,4 @@
 python-*-linux-x86_64/licenses/** -text
 python-3.14.11-windows-x86_64/licenses/** -text
+python-3.14.11-macos-x86_64/licenses/** -text
+python-3.14.11-macos-arm64/licenses/** -text

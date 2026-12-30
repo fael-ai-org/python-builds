@@ -1,0 +1,1 @@
+Python 3.14.11 for macOS is built from the upstream CPython source with a relocatable prefix. Homebrew dependencies are copied into python/lib/bundled-dylibs with local Mach-O load paths and install names. Distributed native code may be re-signed. The inventory records the component sources and measured file hashes.

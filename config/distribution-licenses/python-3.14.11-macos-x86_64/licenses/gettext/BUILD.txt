@@ -1,0 +1,11 @@
+Build gettext 1.0 from the enclosed source on Intel macOS with Xcode command line tools.
+Homebrew formula SHA-256 dd8d1b5914bb96c9c59140dd8cf76ad1d270f65a88111a395f79fe22106367c6. The steps below use a private install prefix.
+From the licenses directory, in a fresh working copy:
+tar -xzf source/gettext-1.0.tar.gz
+cd gettext-1.0
+prefix="$PWD/local"
+Install libunistring with Homebrew before configuring. For recent Clang set CFLAGS="-Wno-incompatible-function-pointer-types" and on Sequoia or newer export am_cv_func_iconv_works=yes.
+./configure --prefix="$prefix" --with-libunistring-prefix="$(brew --prefix libunistring)" --disable-silent-rules --with-included-glib --with-included-libcroco --with-emacs --with-lispdir="$prefix/share/emacs/site-lisp" --disable-java --disable-csharp --without-git --without-cvs --without-xz --with-included-gettext
+make
+make install
+The shared libraries are under "$prefix/lib". See DISTRIBUTION-CHANGES.txt for packaging changes.

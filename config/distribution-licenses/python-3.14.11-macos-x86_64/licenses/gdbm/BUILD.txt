@@ -1,0 +1,10 @@
+Build gdbm 1.26 from the enclosed source on Intel macOS with Xcode command line tools.
+Homebrew formula SHA-256 548f451fe41e69beb496f69c2c9761329acfa890823cdf7e659f6b385ce1b262. The steps below use a private install prefix.
+From the licenses directory, in a fresh working copy:
+tar -xzf source/gdbm-1.26.tar.gz
+cd gdbm-1.26
+prefix="$PWD/local"
+./configure --prefix="$prefix" --disable-silent-rules --enable-libgdbm-compat --without-readline
+make
+make install
+The shared libraries are under "$prefix/lib". See DISTRIBUTION-CHANGES.txt for packaging changes.
