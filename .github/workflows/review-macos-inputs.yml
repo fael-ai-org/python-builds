@@ -1,0 +1,66 @@
+name: Review portable Python macOS inputs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Match Python 3.14 build prerequisites
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+        run: |
+          set -euo pipefail
+          for formula in openssl@3 sqlite xz zlib tcl-tk; do
+            brew list --versions "$formula" >/dev/null || brew install "$formula"
+          done
+      - name: Report source identities for review without generating policy
+        working-directory: scripts
+        shell: python
+        run: |
+          import json
+          import platform
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, str(Path.cwd()))
+          from build_license_policy import homebrew_identity
+
+          cellar = Path(subprocess.check_output(["brew", "--cellar"], text=True).strip()).resolve(strict=True)
+          failures = []
+          for name in ("openssl@3", "sqlite", "xz", "zlib", "tcl-tk", "libtommath",
+                       "mpdecimal", "zstd", "gdbm", "gettext"):
+              prefix = Path(subprocess.check_output(["brew", "--prefix", name], text=True).strip())
+              if not prefix.exists() and name in ("gdbm", "gettext"):
+                  print("Not installed:", name)
+                  continue
+              try:
+                  root = prefix.resolve(strict=True)
+                  if root.parent != cellar / name:
+                      raise ValueError("Unexpected formula location")
+                  library = next(p for p in sorted((root / "lib").glob("*.dylib"))
+                                 if p.is_file() and not p.is_symlink())
+                  identity, _ = homebrew_identity(library)
+                  print("REVIEW_INPUT", platform.machine(), json.dumps(identity, sort_keys=True))
+              except (OSError, ValueError, StopIteration) as error:
+                  print("Incomplete identity:", name, type(error).__name__)
+                  failures.append(name)
+          if failures:
+              raise SystemExit("Review incomplete: " + ", ".join(failures))
