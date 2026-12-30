@@ -1,0 +1,1 @@
+Portable CPython compiled from the source identified in METADATA.json. The Windows distribution includes an extension SDK, x64 runtime dependencies, Tcl/Tk scripts, notices and distributor signing metadata. Upstream ownership and vendor signatures are retained.

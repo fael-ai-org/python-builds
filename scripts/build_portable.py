@@ -200,6 +200,20 @@ def extract_tcl_zip_overlay(archive_path: Path, dest_root: Path) -> bool:
     return extracted
 
 
+def verify_windows_tcl_architecture(root: Path) -> None:
+    """The Windows portable target is AMD64, including optional Tcl plugins."""
+    for path in root.rglob("*"):
+        if path.suffix.lower() not in {".dll", ".exe"} or not path.is_file():
+            continue
+        with path.open("rb") as stream:
+            header = stream.read(64)
+            if len(header) == 64 and header[:2] == b"MZ":
+                stream.seek(int.from_bytes(header[60:64], "little"))
+                if stream.read(6) == b"PE\x00\x00\x64\x86":
+                    continue
+        raise RuntimeError(f"Expected an AMD64 Tcl/Tk binary: {path.name}")
+
+
 def copy_windows_tcltk(src_dir: Path, build_out_dir: Path, python_dir: Path) -> None:
     dest_root = python_dir / "tcl"
 
@@ -237,7 +251,7 @@ def copy_windows_tcltk(src_dir: Path, build_out_dir: Path, python_dir: Path) -> 
         externals = src_dir / "externals"
         for lib_dir in [
             *externals.glob("tcltk*/lib"),
-            *externals.glob("tcltk*/*/lib"),
+            *externals.glob("tcltk*/amd64/lib"),
         ]:
             copy_lib_tree(lib_dir)
             if windows_tcl_layout_complete(python_dir):
@@ -252,8 +266,9 @@ def copy_windows_tcltk(src_dir: Path, build_out_dir: Path, python_dir: Path) -> 
         candidates: list[Path] = []
         for root in search_roots:
             candidates.extend(path for path in root.glob("*.dll") if "tcl" in path.name.lower() or "tk" in path.name.lower())
-            candidates.extend(root.rglob("libtcl*.zip"))
-            candidates.extend(root.rglob("libtk*.zip"))
+            for pattern in ("libtcl*.zip", "libtk*.zip"):
+                candidates.extend(p for p in root.rglob(pattern)
+                                  if not {"win32", "arm64"}.intersection(p.relative_to(root).parts))
         for archive in candidates:
             if "tcl" not in archive.name.lower() and "tk" not in archive.name.lower():
                 continue
@@ -261,6 +276,7 @@ def copy_windows_tcltk(src_dir: Path, build_out_dir: Path, python_dir: Path) -> 
             if windows_tcl_layout_complete(python_dir):
                 break
 
+    verify_windows_tcl_architecture(dest_root)
     if not windows_tcl_layout_complete(python_dir):
         raise RuntimeError(
             "Windows Tcl/Tk library tree was not packaged under python/tcl. "

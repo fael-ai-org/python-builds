@@ -89,16 +89,33 @@ def homebrew_identity(source: Path) -> tuple[dict, dict]:
     if not all(origin.get(key) for key in ("tap", "spec", "versions")):
         raise ValueError("Homebrew receipt lacks source identity")
     recipe = recipe_path.read_text(encoding="utf-8")
-    source_recipe = recipe.split("bottle do", 1)[0]
-    urls = re.findall(r'^\s*url\s+"(https://[^"\n]+)"', source_recipe, re.M)
-    hashes = re.findall(r'^\s*sha256\s+"([0-9a-f]{64})"', source_recipe, re.M)
-    if len(urls) != 1 or len(hashes) != 1:
+    # Formula bodies use two spaces. Nested livecheck URLs are update feeds,
+    # not source archives. Do not select the first of multiple stable URLs.
+    indent = "  " if re.search(r"^class \w+ < Formula\s*$", recipe, re.M) else ""
+    def field(name: str, pattern: str, body: str, pad: str) -> str:
+        lines = re.findall(r"^" + pad + name + r"\b([^\n]*)", body, re.M)
+        match = re.fullmatch(r'\s+"(' + pattern + r')"\s*', lines[0]) if len(lines) == 1 else None
+        if not match:
+            raise ValueError("Homebrew formula requires an unambiguous pinned source URL and hash")
+        return match[1]
+
+    source_url = field("url", r'https://[^"\s#]+', recipe, indent)
+    source_hash = field("sha256", "[0-9a-f]{64}", recipe, indent)
+    if origin["spec"] != "stable" or not origin["versions"].get("stable"):
         raise ValueError("Homebrew formula requires an unambiguous pinned source URL and hash")
     identity = {"kind": "homebrew", "formula": formula, "cellar_version": version,
                 "tap": origin["tap"], "spec": origin["spec"], "versions": origin["versions"],
                 "tap_git_head": origin.get("tap_git_head"), "formula_sha256": _digest(recipe_path),
-                "source_url": urls[0], "source_sha256": hashes[0],
+                "source_url": source_url, "source_sha256": source_hash,
                 "poured_from_bottle": receipt.get("poured_from_bottle")}
+    if formula == "tcl-tk":
+        resources = re.findall(r'^  resource "tk" do\n(.*?)^  end\s*$', recipe, re.M | re.S)
+        if len(resources) != 1:
+            raise ValueError("Missing unique Tk source resource")
+        identity["tk_resource"] = {
+            "url": field("url", r'https://[^"\s#]+', resources[0], "    "),
+            "sha256": field("sha256", "[0-9a-f]{64}", resources[0], "    "),
+        }
     if not isinstance(identity["poured_from_bottle"], bool):
         raise ValueError("Homebrew receipt lacks bottle/build identity")
     # The recipe digest pins its bottle checksums too; never claim to know which
@@ -295,7 +312,16 @@ class BuildLicenseCollector:
         external_paths = sorted({p.relative_to(self.source_dir).as_posix() for p in matches})
         # Vendor inputs outside externals are still exact-hash pinned, with
         # independently measured Authenticode and PE version identity.
-        script = "$f=Get-Item -LiteralPath $env:BUILD_LICENSE_INPUT; $s=Get-AuthenticodeSignature -LiteralPath $f.FullName; @{file_version=$f.VersionInfo.FileVersion; product_version=$f.VersionInfo.ProductVersion; signature_status=[string]$s.Status; signer_subject=$s.SignerCertificate.Subject; signer_thumbprint=$s.SignerCertificate.Thumbprint}|ConvertTo-Json -Compress"
+        # PowerShell 7 can pass incompatible module paths to Windows PowerShell.
+        script = (
+            "$ErrorActionPreference='Stop'; "
+            "$env:PSModulePath=Join-Path $PSHOME 'Modules'; "
+            "$f=Get-Item -LiteralPath $env:BUILD_LICENSE_INPUT; "
+            "$s=Get-AuthenticodeSignature -LiteralPath $f.FullName; "
+            "@{file_version=$f.VersionInfo.FileVersion; product_version=$f.VersionInfo.ProductVersion; "
+            "signature_status=[string]$s.Status; signer_subject=$s.SignerCertificate.Subject; "
+            "signer_thumbprint=$s.SignerCertificate.Thumbprint}|ConvertTo-Json -Compress"
+        )
         env = dict(os.environ, BUILD_LICENSE_INPUT=str(source))
         vendor = json.loads(_output(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], env=env))
         if vendor.get("signature_status") not in {"Valid", "NotSigned"}:
@@ -306,6 +332,27 @@ class BuildLicenseCollector:
         return {"kind": "windows-external", "input_sha256": raw, "external_paths": external_paths,
                 "pcbuild_refs_sha256": hashlib.sha256(json.dumps(refs, sort_keys=True).encode()).hexdigest(),
                 **self._source_identity(), **vendor}
+
+    def _windows_sqlite(self, stage: Path, destination: Path, raw: str) -> None:
+        """Bind PCbuild's locally compiled DLL to the reviewed amalgamation."""
+        src = self.source_dir
+        project = "PCbuild/sqlite3.vcxproj"
+        if (not self.source_members.get(project) or _digest(src / project) != self.source_members[project]
+                or _digest(src / "PCbuild/amd64/sqlite3.dll") != raw):
+            raise ValueError("SQLite output does not match the CPython build")
+        candidates = list((src / "externals").glob("sqlite-*/sqlite3.c"))
+        if len(candidates) != 1:
+            raise ValueError("Expected one Windows SQLite source tree")
+        directory = candidates[0].parent
+        if directory.is_symlink() or not directory.resolve().is_relative_to(src.resolve()):
+            raise ValueError("Unexpected Windows SQLite source location")
+        component = next(c for c in self.policy["components"] if c["id"] == "sqlite")
+        identity = {"kind": "source-build", "component": "sqlite", "version": component["version"],
+                    "source_sha256": component["origin"]["sha256"], "directory": directory.name,
+                    "members": {name: _digest(_file(directory, name))
+                                for name in ("sqlite3.c", "sqlite3.h", "sqlite3ext.h")},
+                    "cpython": self._source_identity()}
+        self._record(stage, destination, identity, {"input_sha256": raw})
 
     def capture_cpython(self, stage: Path, target_os: str) -> None:
         """Record only outputs traceable to canonical verified-source owners."""
@@ -333,6 +380,12 @@ class BuildLicenseCollector:
                 if self.source_members.get(source_member) == raw:
                     candidates.append(src / source_member)
             if target_os == "windows":
+                if relative == "python/sqlite3.dll" and any(
+                    c["id"] == "sqlite" and c["provenance"]["kind"] == "source-build"
+                    for c in self.policy["components"]
+                ):
+                    self._windows_sqlite(stage, destination, raw)
+                    continue
                 stem = destination.stem
                 if "/Lib/venv/scripts/nt/" in relative:
                     stem = {"python": "venvlauncher", "pythonw": "venvwlauncher"}.get(stem, stem)
@@ -350,7 +403,15 @@ class BuildLicenseCollector:
                     continue
             else:
                 if relative.startswith("python/bin/python"):
-                    candidates.append(src / "python")
+                    executable = "python"
+                    if target_os == "macos":
+                        # configure uses .exe on case-insensitive build volumes.
+                        makefile = (src / "Makefile").read_text(encoding="utf-8")
+                        suffixes = re.findall(r"^BUILDEXE[ \t]*=([^\n]*)$", makefile, re.M)
+                        if len(suffixes) != 1 or suffixes[0].strip() not in ("", ".exe"):
+                            raise ValueError("Unexpected CPython build executable suffix")
+                        executable += suffixes[0].strip()
+                    candidates.append(src / executable)
                 elif relative.startswith("python/lib/libpython"):
                     candidates.extend(src.glob(destination.name + "*"))
                 elif "/lib-dynload/" in relative:

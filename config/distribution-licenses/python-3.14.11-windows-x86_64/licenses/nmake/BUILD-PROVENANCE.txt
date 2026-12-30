@@ -1,0 +1,1 @@
+Tcl win/nmakehlp.c from the CPython binary dependency fef7e24d6132c55fc6222777eb54207eabe742b0. The unmodified AMD64 helper is distributed separately with the upstream MinGW-w64 notices and GCC Runtime Library Exception 3.1. The exact embedded runtime version is unspecified by the vendor.

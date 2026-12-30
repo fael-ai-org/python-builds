@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import sys
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -19,6 +20,25 @@ from build_portable import (  # noqa: E402
 
 
 class WindowsTclTkTests(unittest.TestCase):
+    def test_only_amd64_plugins_are_copied_before_overlay(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "externals/tcltk-9.0.5.0"
+            for arch, machine in (("amd64", b"\x64\x86"), ("win32", b"\x4c\x01"), ("arm64", b"\x64\xaa")):
+                lib = package / arch / "lib"
+                lib.mkdir(parents=True)
+                (lib / (arch + ".dll")).write_bytes(b"MZ" + bytes(58) + (64).to_bytes(4, "little") + b"PE\0\0" + machine)
+                with zipfile.ZipFile(lib / "libtcl9.zip", "w") as zf:
+                    zf.writestr("tcl_library/init.tcl", arch)
+                    zf.writestr("tk_library/tk.tcl", arch)
+            copy_windows_tcltk(root, root / "amd64", root / "python")
+            dest = root / "python/tcl"
+            self.assertEqual([p.name for p in dest.glob("*.dll")], ["amd64.dll"])
+            self.assertEqual((dest / "tcl9.0/init.tcl").read_text(), "amd64")
+            (package / "amd64/lib/invalid.dll").write_bytes((package / "win32/lib/win32.dll").read_bytes())
+            with self.assertRaisesRegex(RuntimeError, "AMD64"):
+                copy_windows_tcltk(root, root / "amd64", root / "other")
+
     def test_map_embedded_library_prefixes(self) -> None:
         self.assertEqual(map_tcl_zip_member("tcl_library/init.tcl"), "tcl9.0/init.tcl")
         self.assertEqual(map_tcl_zip_member("tk_library/tk.tcl"), "tk9.0/tk.tcl")

@@ -58,6 +58,31 @@ class BuildLicensePolicyTests(unittest.TestCase):
         collector.capture_cpython(stage, "linux")
         return destination
 
+    def test_macos_build_executable_matches_configured_suffix_and_bytes(self):
+        for suffix in ("", ".exe"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as tmp:
+                stage, materials, source, context, policy = self.fixture(Path(tmp))
+                context["target_os"] = "macos"
+                self.save(materials, policy)
+                collector = BuildLicenseCollector(materials, context)
+                src = stage / "Python-3.13.18"
+                collector.register_source(source, src)
+                src.mkdir()
+                makefile = src / "Makefile"
+                makefile.write_text("BUILDEXE=\t" + suffix + "\n", encoding="utf-8")
+                destination = stage / "python/bin/python3.13"
+                destination.parent.mkdir(parents=True)
+                destination.write_bytes(b"\xcf\xfa\xed\xfeinterpreter")
+                (src / ("python" if suffix else "python.exe")).write_bytes(destination.read_bytes())
+                with self.assertRaisesRegex(ValueError, "Missing canonical"):
+                    collector.capture_cpython(stage, "macos")
+                makefile.write_text("BUILDEXE=../other\n", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "suffix"):
+                    collector.capture_cpython(stage, "macos")
+                makefile.write_text("BUILDEXE=\t" + suffix + "\n", encoding="utf-8")
+                (src / ("python" + suffix)).write_bytes(destination.read_bytes())
+                collector.capture_cpython(stage, "macos")
+
     def test_linux_bundled_launchers_bind_member_path_and_digest(self):
         for package, member in (("setuptools", "setuptools/cli-arm64.exe"),
                                 ("pip", "pip/_vendor/distlib/t32.exe")):
@@ -264,6 +289,74 @@ class BuildLicensePolicyTests(unittest.TestCase):
             with patch("build_license_policy._output", side_effect=["example\n0\n1.0\n1\nx86_64\nexample-1.0-1.src.rpm\nExample", "8\n" + str(source) + "\t" + "a" * 64]):
                 with self.assertRaisesRegex(ValueError, "differs from package"):
                     rpm_identity(source)
+
+    def test_windows_sqlite_requires_reviewed_sources_and_matching_build_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = "PCbuild/sqlite3.vcxproj"
+            stage, materials, source, context, policy = self.fixture(
+                Path(tmp), members={project: b"project"})
+            context["target_os"] = "windows"
+            inputs = {"sqlite3.c": b"code", "sqlite3.h": b"header", "sqlite3ext.h": b"ext"}
+            identity = {"kind": "source-build", "component": "sqlite", "version": "3.50.4",
+                        "source_sha256": "c" * 64, "directory": "sqlite-3.50.4.0",
+                        "members": {k: hashlib.sha256(v).hexdigest() for k, v in inputs.items()},
+                        "cpython": {k: context[k] for k in ("source_sha256", "cpython_tag_commit_sha")}}
+            policy["components"].append(dict(
+                policy["components"][0], id="sqlite", version="3.50.4", provenance=identity,
+                origin={"url": "https://example.org/sqlite.zip", "sha256": "c" * 64},
+                output_patterns=["python/sqlite3.dll"]))
+            self.save(materials, policy)
+            collector = BuildLicenseCollector(materials, context)
+            src = stage / "source"
+            collector.register_source(source, src)
+            directory = src / "externals/sqlite-3.50.4.0"
+            directory.mkdir(parents=True)
+            for name, data in inputs.items():
+                (directory / name).write_bytes(data)
+            output = src / "PCbuild/amd64/sqlite3.dll"
+            output.parent.mkdir(parents=True)
+            (src / project).write_bytes(b"project")
+            output.write_bytes(b"MZcompiled")
+            dll = stage / "python/sqlite3.dll"
+            dll.parent.mkdir()
+            dll.write_bytes(output.read_bytes())
+            collector.capture_cpython(stage, "windows")
+            self.assertEqual(collector.observed["python/sqlite3.dll"][0], identity)
+            for path in [directory / "sqlite3.c", directory / "sqlite3.h", src / project, output]:
+                with self.subTest(file=path.name):
+                    original = path.read_bytes()
+                    path.write_bytes(b"changed")
+                    fresh = BuildLicenseCollector(materials, context)
+                    fresh.source_dir = src
+                    fresh.source_members = collector.source_members
+                    with self.assertRaises(ValueError):
+                        fresh.capture_cpython(stage, "windows")
+                    path.write_bytes(original)
+
+    def test_homebrew_distinguishes_stable_source_livecheck_and_tk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prefix = Path(tmp) / "Cellar/tcl-tk/9.1.0"
+            (prefix / ".brew").mkdir(parents=True)
+            recipe = prefix / ".brew/tcl-tk.rb"
+            source = prefix / "lib/libtcl.dylib"
+            (prefix / "INSTALL_RECEIPT.json").write_text(json.dumps({
+                "source": {"tap": "homebrew/core", "spec": "stable", "versions": {"stable": "9.1.0"}},
+                "poured_from_bottle": True,
+            }))
+            root = '  url "https://example.org/tcl"\n'
+            body = ('class TclTk < Formula\n' + root + '  sha256 "' + 'a' * 64 + '"\n'
+                    '  livecheck do\n    url "https://example.org/feed"\n  end\n'
+                    '  resource "tk" do\n    url "https://example.org/tk"\n'
+                    '    sha256 "' + 'b' * 64 + '"\n  end\nend\n')
+            recipe.write_text(body)
+            identity, _ = homebrew_identity(source)
+            self.assertEqual(identity["source_url"], "https://example.org/tcl")
+            self.assertEqual(identity["tk_resource"], {"url": "https://example.org/tk", "sha256": "b" * 64})
+            for invalid in (body.replace(root, root * 2), body.replace(root, ""),
+                            body.replace("b" * 64, "bad"), body.replace('resource "tk"', 'resource "other"')):
+                recipe.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    homebrew_identity(source)
 
     def test_homebrew_recipe_and_version_are_bound_but_receipt_timestamp_is_measurement(self):
         with tempfile.TemporaryDirectory() as tmp:

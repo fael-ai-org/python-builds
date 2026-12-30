@@ -1,0 +1,639 @@
+{
+  "schema_version": 1,
+  "kind": "build-source-policy",
+  "distribution": {
+    "python_version": "3.14.11",
+    "target_os": "windows",
+    "target_arch": "x86_64",
+    "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+    "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99"
+  },
+  "components": [
+    {
+      "id": "cpython",
+      "version": "3.14.11",
+      "license": "PSF-2.0 AND dtoa AND MIT AND bzip2-1.0.6 AND BSD-2-Clause AND Zlib AND LicenseRef-Public-Domain AND BSD-3-Clause",
+      "origin": {
+        "url": "https://www.python.org/ftp/python/3.14.11/Python-3.14.11.tgz",
+        "sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4"
+      },
+      "output_patterns": [
+        "python/DLLs/*.pyd",
+        "python/Lib/venv/scripts/nt/venv*launcher.exe",
+        "python/pyshellext.dll",
+        "python/python*.dll",
+        "python/python*.exe"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/cpython/THIRD-PARTY-NOTICES.rst",
+          "sha256": "8a7329b25131f64b2bea284155f0824876b1af9f4a2f970e6335751d97dfa6dd"
+        },
+        {
+          "path": "licenses/cpython/LICENSE.txt",
+          "sha256": "b0e25a78cffb43f4d92de8b61ccfa1f1f98ecbc22330b54b5251e7b6ba010231"
+        },
+        {
+          "path": "licenses/cpython/dtoa-NOTICE.txt",
+          "sha256": "d04360743ae3338bb08ab2106b51e24309e3ca4b1c6b1186139531ade351b7e3"
+        },
+        {
+          "path": "licenses/cpython/SipHash-NOTICE.txt",
+          "sha256": "8df53f819bdc9d318baf5b9c2e371ae165af7ef1045f7462ddb58710d839542a"
+        },
+        {
+          "path": "licenses/expat/COPYING",
+          "sha256": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87"
+        },
+        {
+          "path": "licenses/cpython/WINDOWS-LICENSE.txt",
+          "sha256": "f55ce630c562df750e6f94ba6e08a1789ea8a63aa5c141a9fafa4cf372530418"
+        },
+        {
+          "path": "licenses/bzip2-1.0.8/LICENSE.txt",
+          "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3"
+        },
+        {
+          "path": "licenses/mpdecimal-4.0.0/LICENSE.txt",
+          "sha256": "2713324211652ce4a60e6e21e54f9dc3004299e591b0933a352f1a89c5fb53c2"
+        },
+        {
+          "path": "licenses/zlib-ng-2.2.5/LICENSE.txt",
+          "sha256": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee"
+        },
+        {
+          "path": "licenses/xz-5.2.5/LICENSE.txt",
+          "sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c"
+        },
+        {
+          "path": "licenses/zstd-1.6.0/LICENSE.txt",
+          "sha256": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+        }
+      ],
+      "provenance": {
+        "kind": "cpython-source",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99"
+      },
+      "obligations": {
+        "change-notice": [
+          {
+            "path": "licenses/DISTRIBUTION-CHANGES.txt",
+            "sha256": "56b9964633413e9ca44d016421908aa7fd27855e8b7e8ab00af187d07e444d86"
+          }
+        ]
+      },
+      "embedded_sources": [
+        {
+          "tag": "bzip2-1.0.8",
+          "license": "bzip2-1.0.6",
+          "output": "_bz2.pyd",
+          "origin": {
+            "url": "https://github.com/python/cpython-source-deps/archive/05301997b2f9590f49c672cf3dfd3d3dfa7ad521.zip",
+            "sha256": "44b15bede52b32f8673a2976621a847258b041243c003e30f4d9a05214785fe5"
+          }
+        },
+        {
+          "tag": "mpdecimal-4.0.0",
+          "license": "BSD-2-Clause",
+          "output": "_decimal.pyd",
+          "origin": {
+            "url": "https://github.com/python/cpython-source-deps/archive/780e21d43a92832d12c2add68fcc8e03cee38bcf.zip",
+            "sha256": "0a0da2e18422c6975eff36ab2af064ff2823cdc1f0016c973b5939dfdc7e2917"
+          }
+        },
+        {
+          "tag": "zlib-ng-2.2.5",
+          "license": "Zlib",
+          "output": "python314.dll",
+          "origin": {
+            "url": "https://github.com/python/cpython-source-deps/archive/f352c43aabc05ba2de97ab32c27cc9631055b92b.zip",
+            "sha256": "42a8f79ac2e9000e01a0b05b6ec516b2d5514bc0a3c0b9b6cf2a9133b3602845"
+          }
+        },
+        {
+          "tag": "xz-5.2.5",
+          "license": "LicenseRef-Public-Domain",
+          "output": "_lzma.pyd",
+          "origin": {
+            "url": "https://github.com/python/cpython-source-deps/archive/c6bc0c612605622aaef101a33a751f9de2ecc193.zip",
+            "sha256": "d99882a8f9fd48be0e605e27e3c077e5eaab370f6f52ebcc8ff754480ffdf0bc"
+          }
+        },
+        {
+          "tag": "zstd-1.6.0",
+          "license": "BSD-3-Clause",
+          "output": "_zstd.pyd",
+          "origin": {
+            "url": "https://github.com/python/cpython-source-deps/archive/41f39d841d843224e4ba1238ff358d41b4950b27.zip",
+            "sha256": "4706a9053808dbb0063dfa195c94321d5c516ceff538f7aeaa6fe007cf91000f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sqlite",
+      "version": "3.50.4",
+      "license": "LicenseRef-Public-Domain",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/c8123bc55da6467f4ef3e9b70cdb67cecf33b937.zip",
+        "sha256": "c9e3e825d5cd9ed35b1c7d948d76fcb51790f66d6cb1ac60769d452812209c08"
+      },
+      "output_patterns": [
+        "python/sqlite3.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/sqlite/PUBLIC-DOMAIN-NOTICE.txt",
+          "sha256": "85806d613cfda5901f848b3b5b4b04396c8c64e89c97c0af3706c42b0c44bb47"
+        }
+      ],
+      "provenance": {
+        "kind": "source-build",
+        "version": "3.50.4",
+        "component": "sqlite",
+        "source_sha256": "c9e3e825d5cd9ed35b1c7d948d76fcb51790f66d6cb1ac60769d452812209c08",
+        "directory": "sqlite-3.50.4.0",
+        "members": {
+          "sqlite3.c": "e3f5d6901e7492af4a1fc8c4d745cae84c264942524c3fbfc02b82a5ca8818c8",
+          "sqlite3.h": "abd1514e0351f79393d1be882830afdb40a8099e8257f311f0bfdf8486f11bea",
+          "sqlite3ext.h": "9a91de0d5e5ccc04ec59041275c67972d6f8894f7543a10033e387b69987beb5"
+        },
+        "cpython": {
+          "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+          "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99"
+        }
+      },
+      "obligations": {}
+    },
+    {
+      "id": "libcrypto-3-dll",
+      "version": "3.5.10",
+      "license": "Apache-2.0",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/552dd19543bec3230e027e6d078954db5336bbd9.zip",
+        "sha256": "42a0782760fe4b82a687b5cdb75e59e60fb18c6ddbc2f7c0670171e7c551e4b6"
+      },
+      "output_patterns": [
+        "python/libcrypto-3.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/openssl/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "2e9c9fc7863e9eeb8bc5a75b6e149425fe89e55bd6215928daeedba495baa01a",
+        "external_paths": [
+          "externals/openssl-bin-3.5.10/amd64/libcrypto-3.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": "B1162FD41DE9094EABD2F80ECB50283B374443C4",
+        "product_version": "3.5.10",
+        "signer_subject": "CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US",
+        "file_version": "3.5.10",
+        "signature_status": "Valid"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/ef8a8d56d8eb5285bef39a1c6c9887f48b9b9d58.zip",
+        "sha256": "8fbbe70a2bb6407d183322afc9c10085f85b08823c406c192c27a338d5df23e3"
+      }
+    },
+    {
+      "id": "libffi-8-dll",
+      "version": "3.4.4",
+      "license": "MIT",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/73b247f34ef3ae1859b8c2c34d321d34ebc5db15.zip",
+        "sha256": "8e9aa32f58c8cefd4bef8d4bbcea111154a84ff9213dbe16379ebd24292fa81e"
+      },
+      "output_patterns": [
+        "python/libffi-8.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/libffi/LICENSE",
+          "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a",
+        "external_paths": [
+          "externals/libffi-3.4.4/amd64/libffi-8.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": "36168EE17C1A240517388540C903BB6717DD2563",
+        "product_version": null,
+        "signer_subject": "CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US",
+        "file_version": null,
+        "signature_status": "Valid"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/94cb9a1c7feb608adf2b9f8fe2dbd6925ffbf90d.zip",
+        "sha256": "6b0f53490e0dd958708bff32df689cf2163c214147fcb8edb76a403fa6a877ca"
+      }
+    },
+    {
+      "id": "libssl-3-dll",
+      "version": "3.5.10",
+      "license": "Apache-2.0",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/552dd19543bec3230e027e6d078954db5336bbd9.zip",
+        "sha256": "42a0782760fe4b82a687b5cdb75e59e60fb18c6ddbc2f7c0670171e7c551e4b6"
+      },
+      "output_patterns": [
+        "python/libssl-3.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/openssl/LICENSE.txt",
+          "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "bb341d208efc9bd568ee39200c7fe590057a4ffc08f1553978e11cd740e0caa9",
+        "external_paths": [
+          "externals/openssl-bin-3.5.10/amd64/libssl-3.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": "B1162FD41DE9094EABD2F80ECB50283B374443C4",
+        "product_version": "3.5.10",
+        "signer_subject": "CN=Python Software Foundation, O=Python Software Foundation, L=Beaverton, S=Oregon, C=US",
+        "file_version": "3.5.10",
+        "signature_status": "Valid"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/ef8a8d56d8eb5285bef39a1c6c9887f48b9b9d58.zip",
+        "sha256": "8fbbe70a2bb6407d183322afc9c10085f85b08823c406c192c27a338d5df23e3"
+      }
+    },
+    {
+      "id": "libtommath-dll",
+      "version": "1.3.0",
+      "license": "Unlicense",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/a7144f0b3525a821be299017d4638be091abdef3.zip",
+        "sha256": "fcbd78ea7abcfbf6f2fe696008f2fc1019ba91fd405c847d6fa71cee0655a39f"
+      },
+      "output_patterns": [
+        "python/libtommath.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/libtommath/LICENSE",
+          "sha256": "2fa64b163659f41965c9815882a8296d3d03ff546b76153e11445f9bdecf955a"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "2d760fefb452665b6af8c8d9d29f3a8378f10fc0847cdd9938ea0cb5edf1d573",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/bin/libtommath.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": null,
+        "signer_subject": null,
+        "file_version": null,
+        "signature_status": "NotSigned"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    },
+    {
+      "id": "tcl90-dll",
+      "version": "9.0.5",
+      "license": "TCL",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/a7144f0b3525a821be299017d4638be091abdef3.zip",
+        "sha256": "fcbd78ea7abcfbf6f2fe696008f2fc1019ba91fd405c847d6fa71cee0655a39f"
+      },
+      "output_patterns": [
+        "python/tcl90.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/tcl/license.terms",
+          "sha256": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "84d22b1922b899b8f1e9ad63aa8e7dde50dda0d218de721789e9d3c90cc0006c",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/bin/tcl90.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": "9.0.5",
+        "signer_subject": null,
+        "file_version": "9.0.5",
+        "signature_status": "NotSigned"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    },
+    {
+      "id": "tcl9dde14-dll",
+      "version": "9.0.5",
+      "license": "TCL",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/a7144f0b3525a821be299017d4638be091abdef3.zip",
+        "sha256": "fcbd78ea7abcfbf6f2fe696008f2fc1019ba91fd405c847d6fa71cee0655a39f"
+      },
+      "output_patterns": [
+        "python/tcl/dde1.4/tcl9dde14.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/tcl/license.terms",
+          "sha256": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "cf4c9b12ee54718ee18770acae6143fdc88b0a1744465b3d54f54717f39f2b8e",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/lib/dde1.4/tcl9dde14.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": null,
+        "signer_subject": null,
+        "file_version": null,
+        "signature_status": "NotSigned"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    },
+    {
+      "id": "tcl9registry13-dll",
+      "version": "9.0.5",
+      "license": "TCL",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/a7144f0b3525a821be299017d4638be091abdef3.zip",
+        "sha256": "fcbd78ea7abcfbf6f2fe696008f2fc1019ba91fd405c847d6fa71cee0655a39f"
+      },
+      "output_patterns": [
+        "python/tcl/registry1.3/tcl9registry13.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/tcl/license.terms",
+          "sha256": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "7668b046ebe261e9ed8cd1817fe3d0120dc41db1c9f8cf896ead1e2bae06bcdc",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/lib/registry1.3/tcl9registry13.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": null,
+        "signer_subject": null,
+        "file_version": null,
+        "signature_status": "NotSigned"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    },
+    {
+      "id": "tcl9tk90-dll",
+      "version": "9.0.5",
+      "license": "TCL",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/98c29e52c0bd704719c0772d9c1353c234e404b0.zip",
+        "sha256": "b3e0a3a44a503c75959ebb2fbddefcf5f834ad49ca96c0b7613760a3b07edf6d"
+      },
+      "output_patterns": [
+        "python/tcl9tk90.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/tk/license.terms",
+          "sha256": "2cde822b93ca16ae535c954b7dfe658b4ad10df2a193628d1b358f1765e8b198"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "fcb418d143703b9cee33ca0a246f388b47c2574cb37c210d2a19f34dbbd1a316",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/bin/tcl9tk90.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": "9.0.5",
+        "signer_subject": null,
+        "file_version": "9.0.5",
+        "signature_status": "NotSigned"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    },
+    {
+      "id": "vcruntime140-dll",
+      "version": "14.44.35211.0",
+      "license": "LicenseRef-Microsoft-Distributable-Code",
+      "origin": {
+        "url": "https://github.com/fael-ai-org/python-builds/releases/download/python-3.10.22-3.11.18-3.12.16-3.13.18-3.14.10-build-42255562455/python-3.14.10-windows-x86_64.zip",
+        "sha256": "4906d477aa61638f0ece6f1b73bd9d3f5a8473b099aea56c5bb2d6e116f56fad"
+      },
+      "output_patterns": [
+        "python/vcruntime140.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/cpython/WINDOWS-LICENSE.txt",
+          "sha256": "f55ce630c562df750e6f94ba6e08a1789ea8a63aa5c141a9fafa4cf372530418"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "d5e4d9a3e835fa679450145d6a7d94e36573a509317111904d9b3712c30d9066",
+        "external_paths": [],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "product_version": "14.44.35211.0",
+        "signer_subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "file_version": "14.44.35211.0",
+        "signature_status": "Valid"
+      },
+      "obligations": {},
+      "preserve_vendor_signature": true
+    },
+    {
+      "id": "vcruntime140-1-dll",
+      "version": "14.44.35211.0",
+      "license": "LicenseRef-Microsoft-Distributable-Code",
+      "origin": {
+        "url": "https://github.com/fael-ai-org/python-builds/releases/download/python-3.10.22-3.11.18-3.12.16-3.13.18-3.14.10-build-42255562455/python-3.14.10-windows-x86_64.zip",
+        "sha256": "4906d477aa61638f0ece6f1b73bd9d3f5a8473b099aea56c5bb2d6e116f56fad"
+      },
+      "output_patterns": [
+        "python/vcruntime140_1.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/cpython/WINDOWS-LICENSE.txt",
+          "sha256": "f55ce630c562df750e6f94ba6e08a1789ea8a63aa5c141a9fafa4cf372530418"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "1f2d41c4aa5db0bc33ebf7b66d72943a817d7ce6cbe880502a9403823633093f",
+        "external_paths": [],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "product_version": "14.44.35211.0",
+        "signer_subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "file_version": "14.44.35211.0",
+        "signature_status": "Valid"
+      },
+      "obligations": {},
+      "preserve_vendor_signature": true
+    },
+    {
+      "id": "x86-64-w64-mingw32-nmakehlp-exe",
+      "version": "9.0.5",
+      "license": "TCL AND LicenseRef-MinGW-w64-Runtime AND (GPL-3.0-or-later WITH GCC-exception-3.1)",
+      "origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      },
+      "output_patterns": [
+        "python/tcl/nmake/x86_64-w64-mingw32-nmakehlp.exe"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/nmake/Tcl-NOTICE.txt",
+          "sha256": "4a8527b6180ba838b74584516fc6da146dd4eae7c25eee8f74fa3f3b77e2046c"
+        },
+        {
+          "path": "licenses/tcl/license.terms",
+          "sha256": "c0a69a2bfd757361ec7e6143973b103c90409316b49e9c88db26ad6388e79f16"
+        },
+        {
+          "path": "licenses/nmake/MinGW-w64-runtime.txt",
+          "sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f"
+        },
+        {
+          "path": "licenses/nmake/GCC-Runtime-Exception-3.1.txt",
+          "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+        },
+        {
+          "path": "licenses/nmake/GPL-3.0.txt",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "9864a474f6b37a6567554e3c6211befaf4dcfc84bc1ce1dd92115651711f62dc",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/lib/nmake/x86_64-w64-mingw32-nmakehlp.exe"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": null,
+        "signer_subject": null,
+        "file_version": null,
+        "signature_status": "NotSigned"
+      },
+      "obligations": {
+        "notice": [
+          {
+            "path": "licenses/nmake/BUILD-PROVENANCE.txt",
+            "sha256": "b75a063a53fac4fbf0496343a45e1b77dcb118c6af3c766ece0d2e93fc8a2980"
+          }
+        ]
+      },
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    },
+    {
+      "id": "zlib1-dll",
+      "version": "1.4",
+      "license": "Zlib",
+      "origin": {
+        "url": "https://github.com/python/cpython-source-deps/archive/a7144f0b3525a821be299017d4638be091abdef3.zip",
+        "sha256": "fcbd78ea7abcfbf6f2fe696008f2fc1019ba91fd405c847d6fa71cee0655a39f"
+      },
+      "output_patterns": [
+        "python/zlib1.dll"
+      ],
+      "license_files": [
+        {
+          "path": "licenses/tcl-zlib/LICENSE",
+          "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
+        }
+      ],
+      "provenance": {
+        "kind": "windows-external",
+        "input_sha256": "4dd2da3ccd0a7a13c2a27aaefe487c52570c3bb44557afbdaa5ea49cfb90d4f8",
+        "external_paths": [
+          "externals/tcltk-9.0.5.0/amd64/bin/zlib1.dll"
+        ],
+        "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
+        "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
+        "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
+        "signer_thumbprint": null,
+        "product_version": "1.4",
+        "signer_subject": null,
+        "file_version": "1.4",
+        "signature_status": "NotSigned"
+      },
+      "obligations": {},
+      "binary_origin": {
+        "url": "https://github.com/python/cpython-bin-deps/archive/fef7e24d6132c55fc6222777eb54207eabe742b0.zip",
+        "sha256": "ebf58139b52d9172b2eadfbd17b4faee83f2116a0cf79336d06a6e51c7536977"
+      }
+    }
+  ]
+}

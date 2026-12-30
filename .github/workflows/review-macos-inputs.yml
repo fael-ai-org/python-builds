@@ -60,7 +60,14 @@ jobs:
                   identity, _ = homebrew_identity(library)
                   print("REVIEW_INPUT", platform.machine(), json.dumps(identity, sort_keys=True))
               except (OSError, ValueError, StopIteration) as error:
-                  print("Incomplete identity:", name, type(error).__name__)
+                  reason = str(error) if type(error) is ValueError else type(error).__name__
+                  print("Incomplete identity:", name, reason)
+                  if type(error) is ValueError and root.parent == cellar / name:
+                      receipt = json.loads((root / "INSTALL_RECEIPT.json").read_text())
+                      origin = receipt.get("source", {})
+                      print("Receipt fields:", name, sorted(origin), "spec:", origin.get("spec"),
+                            "tap:", origin.get("tap"), "versions:", origin.get("versions"),
+                            "bottle:", receipt.get("poured_from_bottle"))
                   failures.append(name)
           if failures:
               raise SystemExit("Review incomplete: " + ", ".join(failures))
