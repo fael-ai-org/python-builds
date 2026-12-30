@@ -72,6 +72,8 @@ class BuildLicensePolicyTests(unittest.TestCase):
                     with self.assertRaises(InterruptedError):
                         build_portable.build_unix("3.14.11", stage, "macos", arch, collector=collector)
                     extract.assert_called_once_with(stage)
+                    staged = stage / "Python-3.14.11.tgz"
+                    self.assertEqual(build_portable.sha256sum(staged), collector.policy["distribution"]["source_sha256"])
                     collector.policy["distribution"]["source_sha256"] = "0" * 64
                     with self.assertRaisesRegex(ValueError, "source archive differs"):
                         build_portable.build_unix("3.14.11", stage, "macos", arch, collector=collector)
