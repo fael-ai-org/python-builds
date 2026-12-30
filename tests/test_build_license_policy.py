@@ -333,6 +333,28 @@ class BuildLicensePolicyTests(unittest.TestCase):
                         fresh.capture_cpython(stage, "windows")
                     path.write_bytes(original)
 
+    @unittest.skipUnless(sys.platform == "win32", "requires native Authenticode")
+    def test_reviewed_vcruntime_identity_uses_embedded_certificate(self):
+        materials = Path(__file__).resolve().parents[1] / "config/distribution-licenses/python-3.14.11-windows-x86_64"
+        policy = json.loads((materials / POLICY).read_text(encoding="utf-8"))
+        collector = BuildLicenseCollector(materials, policy["distribution"])
+        matched = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            collector.source_dir = Path(tmp)
+            for component in policy["components"]:
+                if not component["id"].startswith("vcruntime"):
+                    continue
+                dll = Path(sys.base_prefix) / Path(component["output_patterns"][0]).name
+                expected = component["provenance"]
+                if not dll.is_file() or hashlib.sha256(dll.read_bytes()).hexdigest() != expected["input_sha256"]:
+                    continue
+                actual = collector.windows_external_identity(dll, expected["input_sha256"])
+                for key in ("signature_status", "signer_thumbprint", "signer_subject"):
+                    self.assertEqual(actual[key], expected[key])
+                matched += 1
+        if not matched:
+            self.skipTest("interpreter uses a different VC runtime build")
+
     def test_homebrew_distinguishes_stable_source_livecheck_and_tk(self):
         with tempfile.TemporaryDirectory() as tmp:
             prefix = Path(tmp) / "Cellar/tcl-tk/9.1.0"

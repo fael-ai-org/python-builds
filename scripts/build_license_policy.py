@@ -318,9 +318,22 @@ class BuildLicenseCollector:
             "$env:PSModulePath=Join-Path $PSHOME 'Modules'; "
             "$f=Get-Item -LiteralPath $env:BUILD_LICENSE_INPUT; "
             "$s=Get-AuthenticodeSignature -LiteralPath $f.FullName; "
+            "$cert=$s.SignerCertificate; "
+            # Catalog selection varies by host. Require trust on the host and
+            # independently validate the embedded signature pinned by policy.
+            "if ($f.Name -in 'vcruntime140.dll','vcruntime140_1.dll') { "
+            "if ($s.Status -ne 'Valid' -or $cert.Subject -notmatch 'Microsoft') { throw 'Untrusted runtime' }; "
+            "$kits=Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\\10\\bin'; "
+            "$tool=Get-Item -Path (Join-Path $kits '10.*\\x64\\signtool.exe') | "
+            "Sort-Object FullName | Select-Object -Last 1; "
+            "& $tool.FullName verify /pa /q $f.FullName | Out-Null; "
+            "if ($LASTEXITCODE -ne 0) { throw 'Embedded verification failed' }; "
+            "$cert=[System.Security.Cryptography.X509Certificates.X509Certificate2]::new("
+            "[System.Security.Cryptography.X509Certificates.X509Certificate]::CreateFromSignedFile($f.FullName)); "
+            "}; "
             "@{file_version=$f.VersionInfo.FileVersion; product_version=$f.VersionInfo.ProductVersion; "
-            "signature_status=[string]$s.Status; signer_subject=$s.SignerCertificate.Subject; "
-            "signer_thumbprint=$s.SignerCertificate.Thumbprint}|ConvertTo-Json -Compress"
+            "signature_status=[string]$s.Status; signer_subject=$cert.Subject; "
+            "signer_thumbprint=$cert.Thumbprint}|ConvertTo-Json -Compress"
         )
         env = dict(os.environ, BUILD_LICENSE_INPUT=str(source))
         vendor = json.loads(_output(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], env=env))

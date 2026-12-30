@@ -494,9 +494,9 @@
         "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
         "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
         "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
-        "signer_thumbprint": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "signer_thumbprint": "EC5F0D7EE2327688384B4FDF5D7633553A0D055F",
         "product_version": "14.44.35211.0",
-        "signer_subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "signer_subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
         "file_version": "14.44.35211.0",
         "signature_status": "Valid"
       },
@@ -527,9 +527,9 @@
         "pcbuild_refs_sha256": "5f9a36cb8cce4a4ddf5429055b7b2002e4ba7d68616971b35d33ba691559003c",
         "source_sha256": "f5ef0f2eee3292c1f4bc08318f5325fa1fbb050d1f1182ec44f261492281a1c4",
         "cpython_tag_commit_sha": "28de0e370c679378fe11ef1de8aecc6df1329e99",
-        "signer_thumbprint": "667BBA1E1F478221AA65DE4F75187A751B03A453",
+        "signer_thumbprint": "EC5F0D7EE2327688384B4FDF5D7633553A0D055F",
         "product_version": "14.44.35211.0",
-        "signer_subject": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+        "signer_subject": "CN=Microsoft Windows Software Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
         "file_version": "14.44.35211.0",
         "signature_status": "Valid"
       },
