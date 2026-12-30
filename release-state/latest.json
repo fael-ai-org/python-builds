@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "release_tag": "python-3.10.22-3.11.18-3.12.16-3.13.18-3.14.11-build-52515577274",
+  "release_tag": "python-3.10.22-3.11.18-3.12.16-3.13.18-3.14.11-build-52777826145",
   "release_reason": "forced-rebuild",
-  "released_at_utc": "2026-12-29T12:11:00.344051+00:00",
+  "released_at_utc": "2026-12-30T15:18:06.504802+00:00",
   "versions": {
     "3.10": "3.10.22",
     "3.11": "3.11.18",
@@ -78,10 +78,10 @@
     "3.13",
     "3.14"
   ],
-  "build_source_commit": "3e9652705711c00ad7d48b944419ab64522b8384",
+  "build_source_commit": "09c4ee2c489aacf9a053c2f4b182d1c201310249",
   "workflow_run": {
-    "id": "52515577274",
-    "url": "https://github.com/fael-ai-org/python-builds/actions/runs/52515577274",
+    "id": "52777826145",
+    "url": "https://github.com/fael-ai-org/python-builds/actions/runs/52777826145",
     "repository": "fael-ai-org/python-builds",
     "event_name": "workflow_dispatch"
   }
