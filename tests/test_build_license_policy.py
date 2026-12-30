@@ -58,6 +58,25 @@ class BuildLicensePolicyTests(unittest.TestCase):
         collector.capture_cpython(stage, "linux")
         return destination
 
+    def test_mac_31411_source_matches_both_policies_before_extraction(self):
+        import build_portable
+        materials = Path(__file__).resolve().parents[1] / "config/distribution-licenses"
+        for arch in ("arm64", "x86_64"):
+            with self.subTest(arch=arch), tempfile.TemporaryDirectory() as tmp:
+                stage = Path(tmp)
+                policy = materials / f"python-3.14.11-macos-{arch}"
+                context = {"python_version": "3.14.11", "target_os": "macos", "target_arch": arch}
+                collector = BuildLicenseCollector(policy, context)
+                with (patch.object(build_portable, "download_verified_source", side_effect=AssertionError),
+                      patch.object(tarfile.TarFile, "extractall", side_effect=InterruptedError) as extract):
+                    with self.assertRaises(InterruptedError):
+                        build_portable.build_unix("3.14.11", stage, "macos", arch, collector=collector)
+                    extract.assert_called_once_with(stage)
+                    collector.policy["distribution"]["source_sha256"] = "0" * 64
+                    with self.assertRaisesRegex(ValueError, "source archive differs"):
+                        build_portable.build_unix("3.14.11", stage, "macos", arch, collector=collector)
+                    extract.assert_called_once()
+
     def test_macos_build_executable_matches_configured_suffix_and_bytes(self):
         for suffix in ("", ".exe"):
             with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as tmp:

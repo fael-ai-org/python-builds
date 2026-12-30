@@ -1022,12 +1022,18 @@ def require_pie_embedding_headers(headers: str) -> None:
 
 
 def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str = "x86_64", *, collector=None) -> None:
-    archive, _, verified = download_verified_source(version, stage_dir)
-    if not verified:
-        print(
-            f"Warning: checksum index unavailable for Python {version}; "
-            "recording local SHA256 only."
-        )
+    if target_os == "macos" and version == "3.14.11" and collector is not None:
+        # Reuse the reviewed upstream tarball. register_source authenticates
+        # it against the selected Mac policy before extraction.
+        archive = (Path(__file__).resolve().parents[1] / "config/distribution-licenses"
+                   / "python-3.14.11-linux-x86_64/licenses/source/Python-3.14.11.tgz")
+    else:
+        archive, _, verified = download_verified_source(version, stage_dir)
+        if not verified:
+            print(
+                f"Warning: checksum index unavailable for Python {version}; "
+                "recording local SHA256 only."
+            )
 
     src_dir = stage_dir / f"Python-{version}"
     if collector is not None:
