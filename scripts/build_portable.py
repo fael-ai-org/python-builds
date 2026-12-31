@@ -877,7 +877,7 @@ def bundle_manylinux_sqlite_runtime_libs(python_dir: Path, sqlite_prefix: Path, 
         ensure_writable(destination_dir / source.name)
 
 
-def strip_binaries(python_dir: Path, target_os: str) -> None:
+def strip_binaries(python_dir: Path, target_os: str, *, target_arch: str) -> None:
     python_bin = python_dir / "bin" / "python3"
     if python_bin.exists() and not python_bin.is_symlink():
         run(["strip", str(python_bin)])
@@ -888,6 +888,11 @@ def strip_binaries(python_dir: Path, target_os: str) -> None:
         for dylib in sorted(python_dir.rglob("*.dylib")):
             if dylib.is_file() and not dylib.is_symlink():
                 run(["strip", "-S", str(dylib)])
+                # Relocation and stripping invalidate the original code directory.
+                # ARM64 must load the staged copy before Developer ID signing.
+                if target_arch == "arm64" and dylib.parent == python_dir / "lib" / "bundled-dylibs":
+                    run(["codesign", "--force", "--sign", "-", str(dylib)])
+                    run(["codesign", "--verify", "--strict", str(dylib)])
 
 
 def linux_dynload_module_exists(python_dir: Path, module_name: str) -> bool:
@@ -1083,7 +1088,7 @@ def build_unix(version: str, stage_dir: Path, target_os: str, target_arch: str =
             collector.linux_relocated(stage_dir, renamed)
     if target_os == "macos":
         bundle_macos_runtime_dependencies(python_dir, collector=collector)
-    strip_binaries(python_dir, target_os)
+    strip_binaries(python_dir, target_os, target_arch=target_arch)
 
 
 def skip_unix_optimizations(version: str, target_os: str) -> bool:
